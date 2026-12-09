@@ -187,6 +187,8 @@
       .fav-btn[aria-pressed="true"] { color: var(--accent); }
       .fav-btn[aria-pressed="true"] svg { fill: var(--accent); }
       .fav-marca { color: var(--accent); font-size: .95rem; margin-left: .35rem; }
+      #btn-favorito-bubble[aria-pressed="true"] { color: var(--accent); }
+      #btn-favorito-bubble[aria-pressed="true"] svg { fill: var(--accent); }
 
       /* Navegación inferior móvil: Inicio, Poemas, Reflexiones */
       .bottom-nav { display: none; }
@@ -1268,6 +1270,7 @@
       <nav class="migas" aria-label="Migas de pan"><a href="#/">Inicio</a><span class="sep" aria-hidden="true">›</span><a href="#/reflexiones">Reflexiones</a><span class="sep" aria-hidden="true">›</span><span aria-current="page" id="miga-refl"></span></nav>
       <div class="poema-toolbar">
         <button type="button" id="btn-volver-reflexion">← Volver a reflexiones</button>
+        <button type="button" id="btn-descargar-imagen-refl">Descargar imagen</button>
       </div>
       <article class="hoja" id="hoja-refl">
         <h1 id="refl-titulo"></h1>
@@ -1316,6 +1319,10 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
             WhatsApp
           </button>
+          <button type="button" class="bubble-action" id="btn-descargar-imagen" role="menuitem">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            Descargar imagen del poema
+          </button>
           <div class="bubble-divider" aria-hidden="true"></div>
           <div class="bubble-font">
             <span class="bubble-font-label" id="label-letra">Tamaño de letra</span>
@@ -1330,7 +1337,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
             Sin distracciones
           </button>
-          <button type="button" class="bubble-action" id="btn-favorito-bubble" role="menuitem">
+          <button type="button" class="bubble-action" id="btn-favorito-bubble" role="menuitem" aria-pressed="false">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
             <span id="fav-bubble-label">Marcar como favorito</span>
           </button>
@@ -1639,7 +1646,29 @@
       /* ---------- Estado ---------- */
       var busqueda = "";
       var busquedaRefl = "";
-      var favoritos = {}; /* Favoritos de esta visita: solo en memoria, no se guardan en ningún sitio. */
+      /* Favoritos persistentes: se guardan solo en el navegador de cada
+         visitante (localStorage), nunca se suben ni se comparten.
+         Sobreviven al cierre de la pestaña y a recargar la página.
+         Para quitar un favorito basta tocar otra vez el corazón. */
+      var CLAVE_FAVORITOS = "inspira2-favoritos";
+      function cargarFavoritos() {
+        try {
+          var guardado = localStorage.getItem(CLAVE_FAVORITOS);
+          if (!guardado) return {};
+          var datos = JSON.parse(guardado);
+          var res = {};
+          if (Array.isArray(datos)) {
+            datos.forEach(function (id) { if (typeof id === "string" && id) res[id] = true; });
+          } else if (datos && typeof datos === "object") {
+            Object.keys(datos).forEach(function (id) { if (datos[id]) res[id] = true; });
+          }
+          return res;
+        } catch (e) { return {}; }
+      }
+      function guardarFavoritos() {
+        try { localStorage.setItem(CLAVE_FAVORITOS, JSON.stringify(Object.keys(favoritos))); } catch (e) {}
+      }
+      var favoritos = cargarFavoritos();
       var poemaActual = null;
       var nivelesLetra = [0.85, 1, 1.15, 1.3, 1.5];
       var nivelLetra = 1; // índice del 100%
@@ -1978,16 +2007,31 @@
         b.setAttribute("aria-pressed", es ? "true" : "false");
         b.setAttribute("aria-label", es ? "Quitar este poema de favoritos" : "Marcar este poema como favorito");
         $("fav-label").textContent = es ? "Favorito" : "Favorito";
+        var bb = $("btn-favorito-bubble");
+        if (bb) {
+          bb.setAttribute("aria-pressed", es ? "true" : "false");
+          bb.setAttribute("aria-label", es ? "Quitar de favoritos" : "Marcar como favorito");
+        }
         $("fav-bubble-label").textContent = es ? "Quitar de favoritos" : "Marcar como favorito";
       }
       function alternarFavorito() {
         if (!poemaActual) return;
         if (favoritos[poemaActual.id]) { delete favoritos[poemaActual.id]; toast("Quitado de favoritos."); }
         else { favoritos[poemaActual.id] = true; toast("Añadido a favoritos."); }
+        guardarFavoritos();
         actualizarFavorito();
         pintarIndice();
         pintarPrivada();
       }
+      /* Si el visitante cambia un favorito en otra pestaña del mismo
+         navegador, esta pestaña se actualiza sola con lo guardado. */
+      window.addEventListener("storage", function (e) {
+        if (e.key !== CLAVE_FAVORITOS) return;
+        favoritos = cargarFavoritos();
+        if (poemaActual) actualizarFavorito();
+        pintarIndice();
+        pintarPrivada();
+      });
       $("btn-favorito").addEventListener("click", alternarFavorito);
       $("btn-favorito-bubble").addEventListener("click", alternarFavorito);
 
@@ -2069,7 +2113,7 @@
         }
       });
       /* Al elegir una acción, la burbuja se cierra sola. */
-      ["btn-imprimir", "btn-copiar-enlace", "btn-whatsapp", "btn-lectura", "btn-presentacion-poema", "btn-favorito-bubble"].forEach(function (id) {
+      ["btn-imprimir", "btn-copiar-enlace", "btn-whatsapp", "btn-descargar-imagen", "btn-lectura", "btn-presentacion-poema", "btn-favorito-bubble"].forEach(function (id) {
         $(id).addEventListener("click", function () { cerrarBubble(); });
       });
 
@@ -2162,6 +2206,253 @@
           var destT = visiblesT[idxT + (e.key === "ArrowRight" ? 1 : -1)];
           if (destT) abrirReflexion(destT.id);
         }
+      });
+
+      /* ---------- Descargar la imagen del poema (o de la reflexión) ----------
+         Genera en el propio navegador una tarjeta PNG con el texto
+         completo, en los colores del tema que esté activo (claro:
+         blanco y azul; oscuro: negro y morado, con el detalle dorado
+         de la hoja), lista para guardar y subir a Instagram o donde
+         sea. La imagen se dibuja en un lienzo (canvas) de 1080 px de
+         ancho y la altura que necesite el texto, para que el poema
+         entre entero sin cortarse. */
+      var generandoImagen = false;
+      function coloresTarjeta() {
+        if (document.documentElement.getAttribute("data-theme") === "dark") {
+          return { fondo: "#0a0810", tinta: "#f2edfa", suave: "#a89cc4", acento: "#a678ff", dorado: "#d3af7d", linea: "#2a2142" };
+        }
+        return { fondo: "#fcfcff", tinta: "#141824", suave: "#59637a", acento: "#1e4fd8", dorado: "#b08d4f", linea: "#dde3ef" };
+      }
+      function cargarImagenTarjeta(src) {
+        return new Promise(function (res) {
+          if (!src) { res(null); return; }
+          var img = new Image();
+          img.onload = function () { res(img); };
+          img.onerror = function () { res(null); };
+          img.src = src;
+        });
+      }
+      function cargarFuentesTarjeta() {
+        var cargas = [];
+        if (document.fonts && document.fonts.load) {
+          cargas.push(document.fonts.load("600 58px Montserrat"));
+          cargas.push(document.fonts.load("500 42px \"Cormorant Garamond\""));
+          cargas.push(document.fonts.load("italic 500 31px \"Cormorant Garamond\""));
+        }
+        return Promise.all(cargas).then(function () {}, function () {});
+      }
+      /* Parte una línea larga en trozos que quepan en maxAncho. Si la
+         línea cabe tal cual, se respeta entera, con sus espacios
+         internos (hay versos que los llevan a propósito). */
+      function trozosQueCaben(ctx, linea, maxAncho) {
+        if (ctx.measureText(linea).width <= maxAncho) return [linea];
+        var palabras = linea.trim().split(/\s+/);
+        var trozos = [];
+        var actual = "";
+        palabras.forEach(function (palabra) {
+          var prueba = actual ? actual + " " + palabra : palabra;
+          if (ctx.measureText(prueba).width <= maxAncho || !actual) { actual = prueba; }
+          else { trozos.push(actual); actual = palabra; }
+        });
+        if (actual) trozos.push(actual);
+        return trozos;
+      }
+      function trazoRedondeado(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function descargarImagenTarjeta(datos) {
+        if (generandoImagen) return;
+        generandoImagen = true;
+        toast("Preparando la imagen…");
+        Promise.all([cargarFuentesTarjeta(), cargarImagenTarjeta(datos.portada)]).then(function (res) {
+          try {
+            var portadaImg = res[1];
+            var c = coloresTarjeta();
+            var W = 1080, MARGEN = 96, ANCHO_TEXTO = W - MARGEN * 2;
+            var med = document.createElement("canvas").getContext("2d");
+            /* Título, partido en líneas que quepan */
+            med.font = "600 58px Montserrat, sans-serif";
+            var lineasTitulo = trozosQueCaben(med, datos.titulo || "", ANCHO_TEXTO);
+            /* Versos: se elige la letra mayor con la que el texto
+               completo entra en una imagen de alto razonable; si ni
+               con la menor entra, se usa esa y la imagen crece. */
+            var estrofas = String(datos.texto || "").replace(/\r\n/g, "\n").split(/\n\s*\n/);
+            function medir(tam) {
+              med.font = "500 " + tam + "px \"Cormorant Garamond\", Georgia, serif";
+              var lh = Math.round(tam * 1.62);
+              var lineas = [];
+              var anchoBloque = 0;
+              estrofas.forEach(function (estrofa, ei) {
+                if (ei > 0) lineas.push(null); /* hueco entre estrofas */
+                estrofa.split("\n").forEach(function (linea) {
+                  trozosQueCaben(med, linea === "" ? " " : linea, ANCHO_TEXTO).forEach(function (trozo) {
+                    lineas.push(trozo);
+                    var w = med.measureText(trozo).width;
+                    if (w > anchoBloque) anchoBloque = w;
+                  });
+                });
+              });
+              var altoVersos = 0;
+              lineas.forEach(function (l) { altoVersos += l === null ? Math.round(lh * 0.55) : lh; });
+              var alto = 84 + (portadaImg ? 264 + 46 : 0) + 34 + 20 +
+                lineasTitulo.length * 68 + 26 + 34 +
+                (datos.fecha ? 40 + 30 : 6) + altoVersos + 54 + 30 + 40 + 78;
+              return { tam: tam, lh: lh, lineas: lineas, anchoBloque: anchoBloque, alto: alto };
+            }
+            var tamanos = [42, 38, 34, 30, 26];
+            var elegido = null;
+            for (var ti = 0; ti < tamanos.length; ti++) {
+              elegido = medir(tamanos[ti]);
+              if (elegido.alto <= 2300) break;
+            }
+            var H = elegido.alto;
+            var canvas = document.createElement("canvas");
+            canvas.width = W;
+            canvas.height = H;
+            var ctx = canvas.getContext("2d");
+            ctx.fillStyle = c.fondo;
+            ctx.fillRect(0, 0, W, H);
+            /* Doble filete de borde, como el marco de la hoja */
+            ctx.strokeStyle = c.linea;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(26.5, 26.5, W - 53, H - 53);
+            ctx.globalAlpha = 0.55;
+            ctx.strokeStyle = c.dorado;
+            ctx.strokeRect(36.5, 36.5, W - 73, H - 73);
+            ctx.globalAlpha = 1;
+            ctx.textBaseline = "top";
+            var y = 84;
+            /* Portada del poema, si la tiene, recortada a lo ancho */
+            if (portadaImg) {
+              var cw = ANCHO_TEXTO, ch = 264;
+              ctx.save();
+              trazoRedondeado(ctx, MARGEN, y, cw, ch, 14);
+              ctx.clip();
+              var escala = Math.max(cw / portadaImg.naturalWidth, ch / portadaImg.naturalHeight);
+              var dw = portadaImg.naturalWidth * escala, dh = portadaImg.naturalHeight * escala;
+              ctx.drawImage(portadaImg, MARGEN + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
+              ctx.restore();
+              ctx.strokeStyle = c.linea;
+              ctx.lineWidth = 2;
+              trazoRedondeado(ctx, MARGEN, y, cw, ch, 14);
+              ctx.stroke();
+              y += ch + 46;
+            }
+            /* Cabecera: Inspira2 */
+            ctx.textAlign = "center";
+            ctx.fillStyle = c.acento;
+            ctx.font = "600 25px Montserrat, sans-serif";
+            try { ctx.letterSpacing = "6px"; } catch (e) {}
+            ctx.fillText("INSPIRA2", W / 2, y);
+            try { ctx.letterSpacing = "0px"; } catch (e) {}
+            y += 34 + 20;
+            /* Título */
+            ctx.fillStyle = c.tinta;
+            ctx.font = "600 58px Montserrat, sans-serif";
+            lineasTitulo.forEach(function (linea) {
+              ctx.fillText(linea, W / 2, y);
+              y += 68;
+            });
+            y += 26;
+            /* Divisor dorado con rombo, como en la hoja */
+            var cyDiv = y + 17;
+            ctx.strokeStyle = c.dorado;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(W / 2 - 84, cyDiv); ctx.lineTo(W / 2 - 16, cyDiv);
+            ctx.moveTo(W / 2 + 16, cyDiv); ctx.lineTo(W / 2 + 84, cyDiv);
+            ctx.stroke();
+            ctx.save();
+            ctx.translate(W / 2, cyDiv);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = c.acento;
+            ctx.fillRect(-6, -6, 12, 12);
+            ctx.restore();
+            y += 34;
+            /* Fecha */
+            if (datos.fecha) {
+              ctx.fillStyle = c.suave;
+              ctx.font = "italic 500 31px \"Cormorant Garamond\", Georgia, serif";
+              ctx.fillText(fechaLarga(datos.fecha), W / 2, y);
+              y += 40 + 30;
+            } else {
+              y += 6;
+            }
+            /* Versos: bloque alineado a la izquierda y centrado como
+               conjunto, para respetar las sangrías de cada verso */
+            ctx.textAlign = "left";
+            ctx.fillStyle = c.tinta;
+            ctx.font = "500 " + elegido.tam + "px \"Cormorant Garamond\", Georgia, serif";
+            var xBloque = Math.max(MARGEN, (W - elegido.anchoBloque) / 2);
+            elegido.lineas.forEach(function (l) {
+              if (l === null) { y += Math.round(elegido.lh * 0.55); return; }
+              ctx.fillText(l, xBloque, y);
+              y += elegido.lh;
+            });
+            y += 54;
+            /* Pie: filete y firma */
+            ctx.strokeStyle = c.dorado;
+            ctx.globalAlpha = 0.7;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(W / 2 - 60, y + 15); ctx.lineTo(W / 2 + 60, y + 15);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+            y += 30;
+            ctx.textAlign = "center";
+            ctx.fillStyle = c.suave;
+            ctx.font = "500 24px Montserrat, sans-serif";
+            try { ctx.letterSpacing = "3px"; } catch (e) {}
+            ctx.fillText("Inspira2 — by Dhirar", W / 2, y);
+            try { ctx.letterSpacing = "0px"; } catch (e) {}
+            /* Descarga del PNG */
+            if (canvas.toBlob) {
+              canvas.toBlob(function (blob) {
+                generandoImagen = false;
+                if (!blob) { toast("No se pudo crear la imagen."); return; }
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement("a");
+                a.href = url;
+                a.download = "inspira2-" + slug(datos.titulo || "poema") + ".png";
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+                toast(datos.tipo === "reflexión" ? "Imagen de la reflexión descargada." : "Imagen del poema descargada.");
+              }, "image/png");
+            } else {
+              generandoImagen = false;
+              toast("Tu navegador no puede crear la imagen.");
+            }
+          } catch (err) {
+            generandoImagen = false;
+            toast("No se pudo crear la imagen.");
+          }
+        }, function () {
+          generandoImagen = false;
+          toast("No se pudo crear la imagen.");
+        });
+      }
+      $("btn-descargar-imagen").addEventListener("click", function () {
+        if (!poemaActual) return;
+        descargarImagenTarjeta({
+          titulo: poemaActual.titulo, fecha: poemaActual.fecha,
+          texto: poemaActual.texto, portada: poemaActual.portada, tipo: "poema"
+        });
+      });
+      $("btn-descargar-imagen-refl").addEventListener("click", function () {
+        if (typeof reflexionActual === "undefined" || !reflexionActual) return;
+        if (typeof tipoReflexion !== "function" || tipoReflexion(reflexionActual) !== "texto") return;
+        descargarImagenTarjeta({
+          titulo: reflexionActual.titulo, fecha: reflexionActual.fecha,
+          texto: reflexionActual.texto, portada: null, tipo: "reflexión"
+        });
       });
 
       /* ---------- Colección privada: popup y desbloqueo ---------- */
