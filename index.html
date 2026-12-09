@@ -117,63 +117,108 @@
       }
       .brand-name { font-size: clamp(1.02rem, .95rem + 1vw, 1.2rem); font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
       .brand-sub { font-size: .72rem; font-weight: 500; font-style: italic; color: var(--accent); letter-spacing: .05em; white-space: nowrap; }
-      .topbar nav { display: flex; align-items: center; gap: .15rem; }
-      .topbar nav a {
-        color: var(--muted); text-decoration: none; font-size: .92rem;
-        padding: .55rem .7rem; border-radius: 999px;
-        display: inline-flex; align-items: center; min-height: 44px;
+      .topbar nav { display: flex; align-items: center; gap: .25rem; }
+      .topbar .icon-btn, .topbar .menu-btn {
+        border-color: transparent; background: transparent; box-shadow: none;
+        width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
       }
-      .topbar nav a:hover { color: var(--accent); }
-      .icon-btn { padding: .5rem; border-radius: 999px; }
-      .icon-btn svg { width: 20px; height: 20px; display: block; }
+      .topbar .icon-btn:hover, .topbar .menu-btn:hover { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+      .icon-btn svg, .menu-btn svg { width: 20px; height: 20px; display: block; }
+      .menu-btn .icon-close-menu { display: none; }
+      .topbar.menu-abierta .menu-btn .icon-open-menu { display: none; }
+      .topbar.menu-abierta .menu-btn .icon-close-menu { display: block; }
       @media (max-width: 380px) {
         .brand-name { font-size: .98rem; }
       }
 
-      /* Barra de secciones: un botón claro por cada página, siempre visible */
-      .secciones-bar {
-        max-width: 1060px; margin: 0 auto;
-        padding: 0 clamp(10px, 3vw, 20px) 10px;
-        display: flex; gap: 8px; flex-wrap: wrap;
+      /* Menú desplegable: toda la navegación vive aquí, no en una barra siempre visible */
+      .menu-panel {
+        position: absolute; top: calc(100% + 6px); right: clamp(10px, 3vw, 20px);
+        width: min(280px, calc(100vw - 20px));
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        box-shadow: var(--sheet-shadow); padding: 8px; z-index: 50;
       }
-      .sec-link {
-        flex: 1 1 0; min-width: 0;
-        display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
-        min-height: 44px; padding: .5rem .6rem;
-        border: 1px solid var(--line); border-radius: 999px;
-        background: var(--surface); color: var(--ink);
-        font-family: "Montserrat", ui-sans-serif, sans-serif; font-weight: 600;
-        font-size: clamp(.8rem, .76rem + .5vw, .95rem);
-        text-decoration: none; text-align: center; line-height: 1.2;
-        transition: border-color .15s ease, background .15s ease, color .15s ease;
+      .topbar { position: sticky; }
+      .menu-panel nav { display: flex; flex-direction: column; gap: 2px; }
+      .menu-link, .menu-action {
+        display: flex; align-items: center; gap: .6rem; width: 100%;
+        min-height: 46px; padding: .55rem .75rem; border-radius: 10px;
+        border: 0; background: transparent; color: var(--ink);
+        font-size: .95rem; font-weight: 500; text-decoration: none; text-align: left;
+        justify-content: flex-start; cursor: pointer;
       }
-      .sec-link:hover { border-color: var(--accent); color: var(--accent); }
-      .sec-link[aria-current="page"] {
-        background: var(--accent); border-color: var(--accent); color: #fff;
-      }
-      .sec-link[aria-current="page"]:hover { color: #fff; }
-      .sec-link svg { width: 17px; height: 17px; flex: none; }
-      @media (max-width: 560px) {
-        .secciones-bar { gap: 6px; }
-        .sec-link { flex: 1 1 calc(50% - 6px); font-size: .85rem; }
-        .sec-link svg { display: none; }
-      }
+      .menu-link:hover, .menu-action:hover { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+      .menu-link[aria-current="page"] { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
+      .menu-link svg, .menu-action svg { width: 18px; height: 18px; flex: none; opacity: .85; }
+      .menu-divider { height: 1px; background: var(--line); margin: 6px 4px; }
 
-      /* Botones al pie de cada página para saltar a las demás */
-      .page-nav {
-        max-width: 1060px; margin: clamp(40px, 7vw, 56px) auto 0;
-        padding: clamp(22px, 4vw, 30px) clamp(16px, 4vw, 20px) 4px;
-        border-top: 1px solid var(--line);
+      /* Navegación principal global: siempre visible en escritorio */
+      .main-nav { display: flex; align-items: center; gap: 2px; margin-left: clamp(8px, 3vw, 28px); }
+      .main-link {
+        display: inline-flex; align-items: center; gap: .35rem; min-height: 44px;
+        padding: .5rem .85rem; border-radius: 999px; color: var(--muted);
+        text-decoration: none; font-size: .93rem; font-weight: 500; white-space: nowrap;
       }
-      #vista-poema .page-nav { max-width: 784px; }
-      .page-nav h2 {
-        font-size: 1.05rem; font-weight: 600; margin: 0 0 14px; text-align: center;
-        color: var(--muted);
+      .main-link:hover { color: var(--accent); background: var(--accent-soft); }
+      .main-link[aria-current="page"] { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
+      .main-link svg { width: 14px; height: 14px; flex: none; }
+      .main-link-privada { font-size: .88rem; }
+      .topbar-tools { display: flex; align-items: center; gap: .25rem; margin-left: auto; }
+      .menu-label { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin: 4px 10px 4px; font-weight: 600; }
+      @media (max-width: 720px) { .topbar nav.main-nav { display: none; } .topbar-in { min-width: 0; } .topbar-tools { flex: none; margin-left: auto; } }
+
+      /* Barra de progreso de lectura: fina, solo al leer un poema o reflexión */
+      .lectura-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 80; background: transparent; opacity: 0; transition: opacity .25s ease; pointer-events: none; }
+      .lectura-progress.visible { opacity: 1; }
+      .lectura-progress span { display: block; height: 100%; width: 0%; background: var(--accent); transition: width .08s linear; }
+
+      /* Migas de pan */
+      .migas { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; font-size: .85rem; color: var(--faint); padding: 14px 2px 0; max-width: 784px; margin: 0 auto; }
+      .wrap > .migas { max-width: none; padding-top: 18px; }
+      .migas a { color: var(--muted); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+      .migas a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+      .migas [aria-current="page"] { color: var(--ink); font-weight: 600; overflow-wrap: break-word; min-width: 0; }
+      .migas .sep { color: var(--faint); }
+
+      /* Botón de favorito en la lectura */
+      .fav-btn { margin-left: auto; border-color: transparent; background: transparent; color: var(--muted); min-height: 40px; padding: .4rem .7rem; font-size: .9rem; gap: .4rem; box-shadow: none; }
+      .fav-btn:hover { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+      .fav-btn svg { width: 18px; height: 18px; display: block; }
+      .fav-btn[aria-pressed="true"] { color: var(--accent); }
+      .fav-btn[aria-pressed="true"] svg { fill: var(--accent); }
+      .fav-marca { color: var(--accent); font-size: .95rem; margin-left: .35rem; }
+
+      /* Navegación inferior móvil: Inicio, Poemas, Reflexiones */
+      .bottom-nav { display: none; }
+      @media (max-width: 720px) {
+        .topbar nav.main-nav { display: none; }
+        .bottom-nav {
+          display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+          background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px);
+          border-top: 1px solid var(--line);
+          padding: 4px 8px calc(4px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        }
+        .bottom-link { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 50px; justify-content: center; color: var(--muted); text-decoration: none; font-size: .72rem; font-weight: 500; border-radius: 10px; }
+        .bottom-link svg { width: 20px; height: 20px; display: block; }
+        .bottom-link[aria-current="page"] { color: var(--accent); font-weight: 700; }
+        body { padding-bottom: calc(62px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+        .bubble-wrap { bottom: calc(78px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))) !important; }
+        body.sin-distracciones .bottom-nav, body.presentando .bottom-nav { display: none; }
       }
-      .page-nav-grid { display: flex; gap: 8px; flex-wrap: wrap; }
-      @media (max-width: 560px) {
-        .page-nav-grid .sec-link { flex: 1 1 calc(50% - 6px); }
+      @media print { .bottom-nav, .lectura-progress, .migas { display: none !important; } }
+
+      /* Enlaces de sección discretos: texto sin pastilla */
+      .sec-link {
+        display: inline-flex; align-items: center; justify-content: center; gap: .3rem;
+        min-height: 36px; padding: .35rem .5rem;
+        border: 0; background: transparent; color: var(--muted);
+        font-family: inherit; font-weight: 500;
+        font-size: .88rem;
+        text-decoration: none; text-align: center; line-height: 1.2;
       }
+      .sec-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+      .sec-link[aria-current="page"] { color: var(--accent); font-weight: 600; }
+
 
       /* ---------- Portada: presentación del autor ---------- */
       .portada {
@@ -369,11 +414,25 @@
       footer.pie .serif { font-size: 1.05rem; color: var(--muted); display: block; margin-bottom: 2px; }
       footer.pie .pie-sub { display: block; color: var(--accent); font-size: .85rem; font-style: italic; margin-bottom: 6px; }
 
+      /* Botón discreto: texto sin pastilla, para acciones de volver / cerrar */
+      .btn-discreto {
+        border-color: transparent; background: transparent; box-shadow: none;
+        min-height: 40px; padding: .4rem .6rem; font-size: .9rem; color: var(--muted); font-weight: 500;
+      }
+      .btn-discreto:hover { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
+      .bloque-head .btn-discreto, .bloque-head button:not(.btn-accent) { border-color: transparent; background: transparent; color: var(--muted); }
+      .bloque-head .btn-discreto:hover, .bloque-head button:not(.btn-accent):hover { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
       /* ---------- Página de libro ---------- */
       .poema-toolbar {
-        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
-        max-width: 784px; margin: 22px auto 18px; padding: 0 clamp(12px, 3vw, 16px);
+        display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+        max-width: 784px; margin: 14px auto 10px; padding: 0 clamp(12px, 3vw, 16px);
       }
+      .poema-toolbar button {
+        border-color: transparent; background: transparent; color: var(--muted);
+        min-height: 40px; padding: .4rem .6rem; font-size: .9rem; font-weight: 500; box-shadow: none;
+      }
+      .poema-toolbar button:hover { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
       @media (max-width: 640px) {
         .poema-toolbar { margin-top: 14px; }
       }
@@ -466,10 +525,11 @@
         font-family: "Cormorant Garamond", Georgia, serif; font-size: 1.05rem; letter-spacing: .3em;
       }
       .poema-nav {
-        display: flex; justify-content: space-between; gap: 12px;
-        max-width: 784px; margin: 22px auto 0; padding: 0 clamp(12px, 3vw, 16px); flex-wrap: wrap;
+        display: flex; justify-content: space-between; gap: 8px;
+        max-width: 784px; margin: 18px auto 0; padding: 0 clamp(12px, 3vw, 16px); flex-wrap: wrap;
       }
-      .poema-nav .nav-poema { flex: 1 1 min(200px, 100%); justify-content: flex-start; min-width: 0; overflow-wrap: break-word; }
+      .poema-nav .nav-poema { flex: 1 1 min(200px, 100%); justify-content: flex-start; min-width: 0; overflow-wrap: break-word; border-color: transparent; background: transparent; box-shadow: none; color: var(--muted); padding: .5rem .6rem; }
+      .poema-nav .nav-poema:hover { border-color: transparent; background: var(--accent-soft); color: var(--accent); }
       .poema-nav .nav-poema.sig { justify-content: flex-end; text-align: right; }
       .poema-nav small { display: block; color: var(--faint); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
       .relacionados { max-width: 784px; margin: 46px auto 0; padding: 0 clamp(12px, 3vw, 16px); }
@@ -485,10 +545,13 @@
 
       /* Modo lectura sin distracciones */
       body.sin-distracciones .topbar,
+      body.sin-distracciones .lectura-progress,
+      body.sin-distracciones .migas,
       body.sin-distracciones .poema-toolbar,
       body.sin-distracciones .bubble-wrap,
       body.sin-distracciones .poema-nav,
       body.sin-distracciones .relacionados,
+      body.sin-distracciones .secreta-wrap,
       body.sin-distracciones footer.pie { display: none; }
       body.sin-distracciones { background: var(--paper); }
       body.sin-distracciones .hoja { box-shadow: none; border-color: transparent; }
@@ -526,6 +589,20 @@
         .privada-btn { padding: 16px; gap: 12px; }
       }
       .privada-btn .flecha { margin-left: auto; color: var(--faint); font-size: 1.2rem; }
+
+      /* Botón de la colección secreta al final de cada página:
+         el mismo bloque de cierre en la portada, en poemas, en
+         reflexiones y en cada lectura individual. */
+      .secreta-final { padding: clamp(28px, 6vw, 44px) 0 8px; }
+      .secreta-final .privada-btn { margin-top: 0; }
+      .portada-secreta { max-width: 940px; margin: 26px auto 0; }
+      .secreta-wrap { max-width: 784px; margin: 0 auto; padding: 0 clamp(12px, 3vw, 16px); }
+      /* Subtítulos dentro de la colección secreta (Poemas / Reflexiones) */
+      .privada-h {
+        font-family: "Montserrat", ui-sans-serif, sans-serif;
+        font-size: 1.18rem; font-weight: 600; margin: 28px 0 6px;
+      }
+      .privada-seccion:first-of-type .privada-h { margin-top: 8px; }
 
       /* Popup del código */
       .modal-fondo {
@@ -578,7 +655,7 @@
       .reflexion-btn .t { font-family: "Montserrat", ui-sans-serif, sans-serif; font-size: clamp(1.12rem, 1rem + .8vw, 1.3rem); font-weight: 600; display: block; overflow-wrap: break-word; }
       .reflexion-btn .s { color: var(--muted); font-size: .9rem; display: block; margin-top: 2px; }
       .reflexion-btn .flecha { margin-left: auto; color: var(--faint); font-size: 1.2rem; }
-      #reflexiones-contenido, #reflexiones-privadas-contenido { display: grid; gap: 12px; }
+      #reflexiones-contenido, #reflexiones-privadas-contenido, #privada-reflexiones-contenido { display: block; }
       @media (max-width: 480px) {
         .reflexion-btn { padding: 16px; gap: 12px; }
       }
@@ -656,6 +733,15 @@
       }
       .slider-dots button[aria-current="true"]::after { background: #fff; transform: scale(1.3); }
       .slider-dots button:hover::after { background: rgba(255, 255, 255, .8); }
+      /* Botón de la colección secreta también al final del pase de fotos:
+         el mismo bloque secreta-final, flotando sobre la foto y por
+         encima de los puntos, sin tapar las flechas laterales. */
+      .slider-secreta {
+        position: absolute; left: 50%; transform: translateX(-50%); z-index: 4;
+        bottom: calc(74px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        width: min(430px, calc(100vw - 32px)); padding: 0;
+      }
+      .slider-secreta .privada-btn { margin-top: 0; padding: 12px 16px; box-shadow: var(--sheet-shadow); }
 
       /* ---------- Botones en el móvil: tacto cómodo, alineados, sin cortes ni amontonamientos ---------- */
       @media (pointer: coarse) {
@@ -667,9 +753,7 @@
         .topbar-in { gap: .5rem; }
         .topbar nav { gap: .35rem; flex: none; }
         .topbar nav button { flex: none; width: 46px; height: 46px; min-width: 46px; padding: 0; }
-        .secciones-bar { gap: 8px; padding-bottom: 12px; align-items: stretch; }
-        .sec-link { min-height: 48px; padding: .55rem .5rem; }
-        .page-nav-grid { gap: 8px; align-items: stretch; }
+        .sec-link { min-height: 44px; padding: .45rem .5rem; }
         .portada .acciones { gap: 10px; }
         .poema-toolbar { gap: 8px; }
         .poema-toolbar > button { min-height: 48px; }
@@ -945,8 +1029,8 @@
 
       /* ---------- Impresión: cada poema como hoja de libro ---------- */
       @media print {
-        .topbar, #vista-portada, #vista-poemas, #vista-reflexiones, #vista-reflexiones-privadas, #vista-privada, #vista-reflexion, #vista-reflexion-texto, #vista-presentacion, footer.pie, .poema-toolbar, .bubble-wrap, .poema-nav, .page-nav,
-        .salir-lectura, .toast, .modal-fondo, .share-section, .poema-cover, .poema-cover-fallback, .destacado-cover, .presentacion-cover { display: none !important; }
+        .topbar, #vista-portada, #vista-poemas, #vista-reflexiones, #vista-reflexiones-privadas, #vista-privada, #vista-reflexion, #vista-reflexion-texto, #vista-presentacion, footer.pie, .poema-toolbar, .bubble-wrap, .poema-nav,
+        .salir-lectura, .toast, .modal-fondo, .share-section, .secreta-final, .poema-cover, .poema-cover-fallback, .destacado-cover, .presentacion-cover { display: none !important; }
         body { background: #fff; padding: 0; }
         .hoja { box-shadow: none; border: 0; max-width: none; margin: 0; padding: 24mm 18mm; }
         .hoja::before { display: none; }
@@ -955,37 +1039,34 @@
     </style>
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar" id="topbar">
       <div class="topbar-in">
         <a class="brand" href="#/" id="brand-link"><span class="brand-name">Inspira2</span><span class="brand-sub">by Dhirar</span></a>
-        <nav aria-label="Herramientas">
-          <button type="button" id="btn-azar-top" title="Poema al azar" aria-label="Poema al azar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
-          </button>
+        <nav class="main-nav" aria-label="Navegación principal">
+          <a class="main-link" data-ruta="poemas" href="#/poemas">Poemas</a>
+          <a class="main-link" data-ruta="reflexiones" href="#/reflexiones">Reflexiones</a>
+          <a class="main-link main-link-privada" data-ruta="privada" href="#/privada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Mi colección</a>
+        </nav>
+        <div class="topbar-tools">
           <button type="button" class="icon-btn" id="btn-tema" title="Cambiar entre modo claro y oscuro" aria-label="Cambiar entre modo claro y oscuro">
             <svg id="icono-tema" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
           </button>
-        </nav>
+          <button type="button" class="menu-btn" id="btn-menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-panel" aria-label="Abrir el menú">
+            <svg class="icon-open-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
       </div>
-      <nav class="secciones-bar" aria-label="Secciones: una página por apartado">
-        <a class="sec-link" data-ruta="inicio" href="#/">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
-          Presentación
-        </a>
-        <a class="sec-link" data-ruta="poemas" href="#/poemas">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>
-          Poemas
-        </a>
-        <a class="sec-link" data-ruta="reflexiones" href="#/reflexiones">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
-          Reflexiones
-        </a>
-        <a class="sec-link" data-ruta="privada" href="#/privada">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          Colección privada
-        </a>
-      </nav>
+      <div class="menu-panel" id="menu-panel" hidden>
+        <p class="menu-label">Más</p>
+        <button type="button" class="menu-action" id="btn-azar-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>Poema al azar</button>
+        <button type="button" class="menu-action" id="btn-presentacion-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m10 8 5 3-5 3V8Z"/><path d="M12 21v-4"/></svg>Modo presentación</button>
+        <button type="button" class="menu-action" id="btn-compartir-menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Compartir la página</button>
+        <div class="menu-divider" aria-hidden="true"></div>
+        <a class="menu-link" data-ruta="privada" href="#/privada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Mi colección</a>
+      </div>
     </header>
+    <div class="lectura-progress" id="lectura-progress" aria-hidden="true"><span id="lectura-progress-bar"></span></div>
 
     <!-- ======================= VISTA PORTADA: PRESENTACIÓN ======================= -->
     <div id="vista-portada">
@@ -1006,8 +1087,6 @@
           </div>
           <div class="acciones">
             <button type="button" class="btn-accent" id="btn-entrar">Entrar a leer</button>
-            <button type="button" id="btn-azar-welcome">Poema al azar</button>
-            <button type="button" id="btn-presentacion-portada">Modo presentación</button>
           </div>
           <div class="stats" role="group" aria-label="Contadores">
             <div><b id="stat-poemas">0</b><span>Poemas</span></div>
@@ -1023,18 +1102,19 @@
               </div>
             </div>
             <div class="share-acciones">
-              <button type="button" class="btn-accent" id="btn-compartir-pagina">Compartir la página</button>
-              <button type="button" id="btn-compartir-whatsapp">WhatsApp</button>
+              <button type="button" id="btn-compartir-pagina">Compartir la página</button>
             </div>
           </section>
-          <nav class="page-nav" aria-label="Ir a otra página">
-            <h2>Ir a…</h2>
-            <div class="page-nav-grid">
-              <a class="sec-link" data-ruta="poemas" href="#/poemas">Poemas →</a>
-              <a class="sec-link" data-ruta="reflexiones" href="#/reflexiones">Reflexiones →</a>
-              <a class="sec-link" data-ruta="privada" href="#/privada">Colección privada →</a>
-            </div>
-          </nav>
+          <div class="secreta-final portada-secreta">
+            <button type="button" class="privada-btn" data-secreta>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span>
+                <span class="t">Colección secreta</span>
+                <span class="s">Poemas y reflexiones que solo se abren con su código</span>
+              </span>
+              <span class="flecha" aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -1042,10 +1122,10 @@
     <!-- ======================= VISTA POEMAS PÚBLICOS ======================= -->
     <div id="vista-poemas" hidden>
       <main class="wrap">
+        <nav class="migas" aria-label="Migas de pan"><a href="#/">Inicio</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Poemas</span></nav>
         <section class="bloque" id="destacado" aria-labelledby="h-destacado">
           <div class="bloque-head">
             <h2 id="h-destacado">Poema destacado</h2>
-            <button type="button" id="btn-presentacion-poemas">Modo presentación</button>
           </div>
           <div id="destacado-contenido"></div>
         </section>
@@ -1059,90 +1139,96 @@
           <div id="indice-contenido"></div>
         </section>
 
+        <section class="secreta-final" aria-label="Colección secreta">
+          <button type="button" class="privada-btn" data-secreta>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>
+              <span class="t">Colección secreta</span>
+              <span class="s">Poemas y reflexiones que solo se abren con su código</span>
+            </span>
+            <span class="flecha" aria-hidden="true">→</span>
+          </button>
+        </section>
+
       </main>
-      <nav class="page-nav" aria-label="Ir a otra página">
-        <h2>Ir a…</h2>
-        <div class="page-nav-grid">
-          <a class="sec-link" data-ruta="inicio" href="#/">← Presentación</a>
-          <a class="sec-link" data-ruta="reflexiones" href="#/reflexiones">Reflexiones →</a>
-          <a class="sec-link" data-ruta="privada" href="#/privada">Colección privada →</a>
-        </div>
-      </nav>
     </div>
 
     <!-- ======================= VISTA REFLEXIONES ======================= -->
     <div id="vista-reflexiones" hidden>
       <main class="wrap">
-        <section class="bloque" aria-labelledby="h-reflexiones">
+        <nav class="migas" aria-label="Migas de pan"><a href="#/">Inicio</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Reflexiones</span></nav>
+        <section class="bloque" aria-labelledby="h-refl-destacada">
           <div class="bloque-head">
-            <h2 id="h-reflexiones">Reflexiones</h2>
-            <p>En texto o como vengan</p>
+            <h2 id="h-refl-destacada">Reflexión destacada</h2>
           </div>
+          <div id="reflexion-destacada-contenido"></div>
+        </section>
+
+        <section class="bloque" aria-labelledby="h-indice-reflexiones">
+          <div class="bloque-head">
+            <h2 id="h-indice-reflexiones">Índice de reflexiones</h2>
+            <p>Por título, de la A a la Z</p>
+          </div>
+          <input class="buscador" id="buscador-reflexiones" type="search" placeholder="Buscar por título…" autocomplete="off" aria-label="Buscar una reflexión por su título" />
           <div id="reflexiones-contenido"></div>
         </section>
 
-        <section class="bloque" aria-label="Acceso a las reflexiones privadas">
-          <button type="button" class="privada-btn" id="btn-reflexiones-privadas">
+        <section class="secreta-final" aria-label="Colección secreta">
+          <button type="button" class="privada-btn" data-secreta>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
             <span>
-              <span class="t">Reflexiones privadas</span>
-              <span class="s">Se abren solo con el mismo código de la colección privada</span>
+              <span class="t">Colección secreta</span>
+              <span class="s">Poemas y reflexiones que solo se abren con su código</span>
             </span>
             <span class="flecha" aria-hidden="true">→</span>
           </button>
         </section>
       </main>
-      <nav class="page-nav" aria-label="Ir a otra página">
-        <h2>Ir a…</h2>
-        <div class="page-nav-grid">
-          <a class="sec-link" data-ruta="inicio" href="#/">← Presentación</a>
-          <a class="sec-link" data-ruta="poemas" href="#/poemas">Poemas →</a>
-          <a class="sec-link" data-ruta="privada" href="#/privada">Colección privada →</a>
-        </div>
-      </nav>
     </div>
 
     <!-- ======================= VISTA REFLEXIONES PRIVADAS ======================= -->
     <div id="vista-reflexiones-privadas" hidden>
       <main class="wrap">
+        <nav class="migas" aria-label="Migas de pan"><a href="#/">Inicio</a><span class="sep" aria-hidden="true">›</span><a href="#/reflexiones">Reflexiones</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Reflexiones privadas</span></nav>
         <section class="bloque" aria-labelledby="h-reflexiones-privadas">
           <div class="bloque-head">
             <h2 id="h-reflexiones-privadas">Reflexiones privadas</h2>
-            <button type="button" id="btn-cerrar-reflexiones-privadas">Cerrar las reflexiones privadas</button>
+            <button type="button" class="btn-discreto" id="btn-cerrar-reflexiones-privadas">Cerrar las reflexiones privadas</button>
           </div>
           <div id="reflexiones-privadas-contenido"></div>
         </section>
+        <section class="secreta-final" aria-label="Colección secreta">
+          <button type="button" class="privada-btn" data-secreta>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>
+              <span class="t">Colección secreta</span>
+              <span class="s">Ver los poemas y las reflexiones de la colección, en una sola página</span>
+            </span>
+            <span class="flecha" aria-hidden="true">→</span>
+          </button>
+        </section>
       </main>
-      <nav class="page-nav" aria-label="Ir a otra página">
-        <h2>Ir a…</h2>
-        <div class="page-nav-grid">
-          <a class="sec-link" data-ruta="inicio" href="#/">← Presentación</a>
-          <a class="sec-link" data-ruta="poemas" href="#/poemas">Poemas →</a>
-          <a class="sec-link" data-ruta="reflexiones" href="#/reflexiones">Reflexiones →</a>
-          <a class="sec-link" data-ruta="privada" href="#/privada">Colección privada →</a>
-        </div>
-      </nav>
     </div>
 
     <!-- ======================= VISTA COLECCIÓN PRIVADA ======================= -->
     <div id="vista-privada" hidden>
       <main class="wrap">
+        <nav class="migas" aria-label="Migas de pan"><a href="#/">Inicio</a><span class="sep" aria-hidden="true">›</span><span aria-current="page">Colección secreta</span></nav>
         <section class="bloque" id="privada" aria-labelledby="h-privada">
           <div class="bloque-head">
-            <h2 id="h-privada">Colección privada</h2>
-            <button type="button" id="btn-cerrar-privada">Cerrar la colección</button>
+            <h2 id="h-privada">Colección secreta</h2>
+            <button type="button" class="btn-discreto" id="btn-cerrar-privada">Cerrar la colección secreta</button>
           </div>
-          <div id="privada-contenido"></div>
+          <div class="privada-seccion">
+            <h3 class="privada-h">Poemas</h3>
+            <div id="privada-contenido"></div>
+          </div>
+          <div class="privada-seccion">
+            <h3 class="privada-h">Reflexiones</h3>
+            <div id="privada-reflexiones-contenido"></div>
+          </div>
         </section>
       </main>
-      <nav class="page-nav" aria-label="Ir a otra página">
-        <h2>Ir a…</h2>
-        <div class="page-nav-grid">
-          <a class="sec-link" data-ruta="inicio" href="#/">← Presentación</a>
-          <a class="sec-link" data-ruta="poemas" href="#/poemas">Poemas →</a>
-          <a class="sec-link" data-ruta="reflexiones" href="#/reflexiones">Reflexiones →</a>
-        </div>
-      </nav>
     </div>
 
     <!-- ======================= VISTA REFLEXIÓN: SLIDER A PANTALLA COMPLETA ======================= -->
@@ -1165,49 +1251,71 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
         </button>
         <div class="slider-dots" id="slider-dots" aria-label="Elegir foto"></div>
+        <div class="secreta-final slider-secreta">
+          <button type="button" class="privada-btn" data-secreta>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>
+              <span class="t">Colección secreta</span>
+              <span class="s">Poemas y reflexiones que solo se abren con su código</span>
+            </span>
+            <span class="flecha" aria-hidden="true">→</span>
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- ======================= VISTA REFLEXIÓN DE TEXTO ======================= -->
     <div id="vista-reflexion-texto" hidden>
+      <nav class="migas" aria-label="Migas de pan"><a href="#/">Inicio</a><span class="sep" aria-hidden="true">›</span><a href="#/reflexiones">Reflexiones</a><span class="sep" aria-hidden="true">›</span><span aria-current="page" id="miga-refl"></span></nav>
       <div class="poema-toolbar">
-        <button type="button" id="btn-volver-reflexion">← Todas las reflexiones</button>
+        <button type="button" id="btn-volver-reflexion">← Volver a reflexiones</button>
       </div>
-      <article class="hoja">
+      <article class="hoja" id="hoja-refl">
         <h1 id="refl-titulo"></h1>
+        <p class="fecha"><time id="refl-fecha"></time></p>
         <div class="versos" id="refl-texto"></div>
+        <p class="num-pagina" id="refl-pagina"></p>
       </article>
-      <nav class="page-nav" aria-label="Ir a otra página">
-        <h2>Ir a…</h2>
-        <div class="page-nav-grid">
-          <a class="sec-link" data-ruta="inicio" href="#/">Presentación</a>
-          <a class="sec-link" data-ruta="poemas" href="#/poemas">Poemas</a>
-          <a class="sec-link" data-ruta="reflexiones" href="#/reflexiones">Reflexiones</a>
-          <a class="sec-link" data-ruta="privada" href="#/privada">Colección privada</a>
-        </div>
+      <nav class="poema-nav" aria-label="Reflexión anterior y siguiente">
+        <button type="button" class="nav-poema" id="btn-refl-anterior"></button>
+        <button type="button" class="nav-poema sig" id="btn-refl-siguiente"></button>
       </nav>
+      <div class="secreta-wrap">
+        <section class="secreta-final" aria-label="Colección secreta">
+          <button type="button" class="privada-btn" data-secreta>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>
+              <span class="t">Colección secreta</span>
+              <span class="s">Poemas y reflexiones que solo se abren con su código</span>
+            </span>
+            <span class="flecha" aria-hidden="true">→</span>
+          </button>
+        </section>
+      </div>
     </div>
 
     <!-- ======================= VISTA POEMA (página de libro) ======================= -->
     <div id="vista-poema" hidden>
+      <nav class="migas" aria-label="Migas de pan"><a href="#/">Inicio</a><span class="sep" aria-hidden="true">›</span><a href="#/poemas" id="miga-seccion">Poemas</a><span class="sep" aria-hidden="true">›</span><span aria-current="page" id="miga-poema"></span></nav>
       <div class="poema-toolbar">
-        <button type="button" id="btn-volver">← Todos los poemas</button>
+        <button type="button" id="btn-volver">← Volver a poemas</button>
+        <button type="button" class="fav-btn" id="btn-favorito" aria-pressed="false" aria-label="Marcar este poema como favorito"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg><span id="fav-label">Favorito</span></button>
       </div>
 
       <!-- Burbuja flotante: un solo botón que despliega todas las acciones del poema -->
       <div class="bubble-wrap" id="bubble-wrap">
         <div class="bubble-menu" id="bubble-menu" hidden role="menu" aria-label="Acciones del poema">
-          <button type="button" class="bubble-action" id="btn-whatsapp" role="menuitem">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
-            WhatsApp
-          </button>
           <button type="button" class="bubble-action" id="btn-imprimir" role="menuitem">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
             Imprimir
           </button>
           <button type="button" class="bubble-action" id="btn-copiar-enlace" role="menuitem">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             Copiar enlace
+          </button>
+          <button type="button" class="bubble-action" id="btn-whatsapp" role="menuitem">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+            WhatsApp
           </button>
           <div class="bubble-divider" aria-hidden="true"></div>
           <div class="bubble-font">
@@ -1222,6 +1330,10 @@
           <button type="button" class="bubble-action" id="btn-lectura" role="menuitem">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
             Sin distracciones
+          </button>
+          <button type="button" class="bubble-action" id="btn-favorito-bubble" role="menuitem">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span id="fav-bubble-label">Marcar como favorito</span>
           </button>
           <button type="button" class="bubble-action" id="btn-presentacion-poema" role="menuitem">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="m10 8 5 3-5 3V8Z"/><path d="M12 21v-4"/></svg>
@@ -1246,15 +1358,18 @@
         <button type="button" class="nav-poema sig" id="btn-siguiente"></button>
       </nav>
 
-      <nav class="page-nav" aria-label="Ir a otra página">
-        <h2>Ir a…</h2>
-        <div class="page-nav-grid">
-          <a class="sec-link" data-ruta="inicio" href="#/">Presentación</a>
-          <a class="sec-link" data-ruta="poemas" href="#/poemas">Poemas</a>
-          <a class="sec-link" data-ruta="reflexiones" href="#/reflexiones">Reflexiones</a>
-          <a class="sec-link" data-ruta="privada" href="#/privada">Colección privada</a>
-        </div>
-      </nav>
+      <div class="secreta-wrap">
+        <section class="secreta-final" aria-label="Colección secreta">
+          <button type="button" class="privada-btn" data-secreta>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>
+              <span class="t">Colección secreta</span>
+              <span class="s">Poemas y reflexiones que solo se abren con su código</span>
+            </span>
+            <span class="flecha" aria-hidden="true">→</span>
+          </button>
+        </section>
+      </div>
 
     </div>
 
@@ -1283,6 +1398,12 @@
         <div class="presentacion-dots" id="pres-dots" aria-label="Elegir poema"></div>
       </div>
     </div>
+
+    <nav class="bottom-nav" aria-label="Navegación inferior">
+      <a class="bottom-link" data-ruta="inicio" href="#/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22v-8h6v8"/></svg>Inicio</a>
+      <a class="bottom-link" data-ruta="poemas" href="#/poemas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>Poemas</a>
+      <a class="bottom-link" data-ruta="reflexiones" href="#/reflexiones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>Reflexiones</a>
+    </nav>
 
     <button type="button" class="salir-lectura" id="btn-salir-lectura">Salir del modo lectura</button>
 
@@ -1315,7 +1436,7 @@
           <button type="button" class="opcion" id="btn-elegir-privada">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
             <span>
-              <span class="t">Colección privada</span>
+              <span class="t">Colección secreta</span>
               <span class="s">Solo se abre con su código</span>
             </span>
           </button>
@@ -1518,6 +1639,8 @@
 
       /* ---------- Estado ---------- */
       var busqueda = "";
+      var busquedaRefl = "";
+      var favoritos = {}; /* Favoritos de esta visita: solo en memoria, no se guardan en ningún sitio. */
       var poemaActual = null;
       var nivelesLetra = [0.85, 1, 1.15, 1.3, 1.5];
       var nivelLetra = 1; // índice del 100%
@@ -1635,6 +1758,7 @@
           var tit = document.createElement("span");
           tit.className = "titulo";
           tit.textContent = p.titulo;
+          if (typeof favoritos !== "undefined" && favoritos[p.id]) { var fm = document.createElement("span"); fm.className = "fav-marca"; fm.setAttribute("aria-label", "Favorito"); fm.textContent = "♥"; tit.appendChild(fm); }
           wrap.appendChild(tit);
           var meta = document.createElement("span");
           meta.className = "meta";
@@ -1673,7 +1797,12 @@
         mostrarVista("vista-poema");
         poemaActual = p;
         if (esPrivado(p)) marcarSeccion("privada");
-        $("btn-volver").textContent = esPrivado(p) ? "← Colección privada" : "← Todos los poemas";
+        $("btn-volver").textContent = esPrivado(p) ? "← Volver a la colección secreta" : "← Volver a poemas";
+        $("miga-poema").textContent = p.titulo;
+        var migaSec = $("miga-seccion");
+        if (esPrivado(p)) { migaSec.textContent = "Colección secreta"; migaSec.setAttribute("href", "#/privada"); }
+        else { migaSec.textContent = "Poemas"; migaSec.setAttribute("href", "#/poemas"); }
+        actualizarFavorito();
         document.title = p.titulo + " · Inspira2";
         $("hoja-titulo").textContent = p.titulo;
         var f = $("hoja-fecha");
@@ -1720,7 +1849,7 @@
         "vista-privada": "privada"
       };
       function marcarSeccion(ruta) {
-        var enlaces = document.querySelectorAll(".sec-link[data-ruta]");
+        var enlaces = document.querySelectorAll(".main-link[data-ruta], .menu-link[data-ruta], .bottom-link[data-ruta], .sec-link[data-ruta]");
         for (var i = 0; i < enlaces.length; i++) {
           if (enlaces[i].getAttribute("data-ruta") === ruta) {
             enlaces[i].setAttribute("aria-current", "page");
@@ -1737,6 +1866,7 @@
         document.body.classList.remove("sin-distracciones");
         document.title = "Inspira2";
         window.scrollTo(0, 0);
+        actualizarProgreso();
       }
       function navegar(hash) {
         if (location.hash === hash) { router(); }
@@ -1773,7 +1903,7 @@
         if (h === "#/privada") {
           if (privadaDesbloqueada) {
             mostrarVista("vista-privada");
-            document.title = "Colección privada · Inspira2";
+            document.title = "Colección secreta · Inspira2";
           } else {
             mostrarVista("vista-portada");
             abrirModalCodigo("privada");
@@ -1811,12 +1941,77 @@
         var p = visibles[Math.floor(Math.random() * visibles.length)];
         abrirPoema(p.id);
       }
-      $("btn-azar-top").addEventListener("click", poemaAlAzar);
-      $("btn-azar-welcome").addEventListener("click", poemaAlAzar);
+      /* Menú global (hamburguesa): acciones secundarias, fuera de la barra */
+      function cerrarMenu() {
+        $("menu-panel").hidden = true;
+        $("topbar").classList.remove("menu-abierta");
+        $("btn-menu").setAttribute("aria-expanded", "false");
+        $("btn-menu").setAttribute("aria-label", "Abrir el menú");
+      }
+      function abrirMenu() {
+        $("menu-panel").hidden = false;
+        $("topbar").classList.add("menu-abierta");
+        $("btn-menu").setAttribute("aria-expanded", "true");
+        $("btn-menu").setAttribute("aria-label", "Cerrar el menú");
+      }
+      $("btn-menu").addEventListener("click", function (e) {
+        e.stopPropagation();
+        if ($("menu-panel").hidden) { abrirMenu(); } else { cerrarMenu(); }
+      });
+      $("menu-panel").addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest("a")) cerrarMenu();
+      });
+      document.addEventListener("click", function (e) {
+        if (!$("menu-panel").hidden && !$("menu-panel").contains(e.target) && e.target !== $("btn-menu")) cerrarMenu();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !$("menu-panel").hidden) { cerrarMenu(); $("btn-menu").focus(); }
+      });
+      window.addEventListener("hashchange", cerrarMenu);
+      $("btn-azar-menu").addEventListener("click", function () { cerrarMenu(); poemaAlAzar(); });
+      $("btn-presentacion-menu").addEventListener("click", function () { cerrarMenu(); abrirPresentacion(); });
+      $("btn-compartir-menu").addEventListener("click", function () { cerrarMenu(); compartirPagina(); });
+
+      /* Favoritos: corazón en la barra de lectura y dentro de la burbuja */
+      function actualizarFavorito() {
+        var es = !!(poemaActual && favoritos[poemaActual.id]);
+        var b = $("btn-favorito");
+        b.setAttribute("aria-pressed", es ? "true" : "false");
+        b.setAttribute("aria-label", es ? "Quitar este poema de favoritos" : "Marcar este poema como favorito");
+        $("fav-label").textContent = es ? "Favorito" : "Favorito";
+        $("fav-bubble-label").textContent = es ? "Quitar de favoritos" : "Marcar como favorito";
+      }
+      function alternarFavorito() {
+        if (!poemaActual) return;
+        if (favoritos[poemaActual.id]) { delete favoritos[poemaActual.id]; toast("Quitado de favoritos."); }
+        else { favoritos[poemaActual.id] = true; toast("Añadido a favoritos."); }
+        actualizarFavorito();
+        pintarIndice();
+        pintarPrivada();
+      }
+      $("btn-favorito").addEventListener("click", alternarFavorito);
+      $("btn-favorito-bubble").addEventListener("click", alternarFavorito);
+
+      /* Barra de progreso de lectura: avanza con el scroll al leer */
+      function actualizarProgreso() {
+        var barra = $("lectura-progress");
+        var leyendo = !$("vista-poema").hidden || !$("vista-reflexion-texto").hidden;
+        barra.classList.toggle("visible", leyendo);
+        if (!leyendo) { $("lectura-progress-bar").style.width = "0%"; return; }
+        var alto = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = alto > 0 ? Math.min(100, Math.max(0, (window.scrollY / alto) * 100)) : 0;
+        $("lectura-progress-bar").style.width = pct + "%";
+      }
+      window.addEventListener("scroll", actualizarProgreso, { passive: true });
+      window.addEventListener("resize", actualizarProgreso);
 
       $("buscador").addEventListener("input", function () {
         busqueda = this.value.trim();
         pintarIndice();
+      });
+      $("buscador-reflexiones").addEventListener("input", function () {
+        busquedaRefl = this.value.trim();
+        pintarReflexiones();
       });
 
       /* Tamaño de letra */
@@ -1875,7 +2070,7 @@
         }
       });
       /* Al elegir una acción, la burbuja se cierra sola. */
-      ["btn-whatsapp", "btn-imprimir", "btn-copiar-enlace", "btn-lectura", "btn-presentacion-poema"].forEach(function (id) {
+      ["btn-imprimir", "btn-copiar-enlace", "btn-whatsapp", "btn-lectura", "btn-presentacion-poema", "btn-favorito-bubble"].forEach(function (id) {
         $(id).addEventListener("click", function () { cerrarBubble(); });
       });
 
@@ -1901,46 +2096,50 @@
         window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), "_blank", "noopener");
       });
 
-      /* Imprimir: la hoja de impresión (@media print) deja solo la
-         página de libro —título, fecha y versos— sin barras ni
-         botones, así que el poema sale como una hoja de libro. */
+      /* Imprimir el poema como hoja de libro: la burbuja ya se ha
+         cerrado al elegir la acción, y las reglas @media print dejan
+         solo la hoja del poema (sin barra, navegación ni botones),
+         así que basta con abrir el diálogo de impresión del navegador.
+         En la versión publicada (GitHub Pages) imprime la página
+         actual, que es la del poema abierto. */
       $("btn-imprimir").addEventListener("click", function () {
         if (!poemaActual) return;
         window.print();
       });
 
       /* Copiar enlace: copia el enlace directo del poema abierto
-         (la dirección de la página con #/poema/<id>), con un método
-         de reserva para navegadores sin portapapeles moderno. */
-      $("btn-copiar-enlace").addEventListener("click", function () {
-        if (!poemaActual) return;
-        var enlace = enlaceDelPoema(poemaActual);
-        function copiado() { toast("Enlace del poema copiado."); }
-        function noCopiado() { toast("No se ha podido copiar el enlace."); }
+         (la dirección de la página con #/poema/<id>), el mismo que
+         usa WhatsApp y que el router abre directamente. Si el
+         portapapeles moderno no está disponible (contexto no seguro
+         o navegador antiguo), se recurre a un campo temporal. */
+      function copiarTextoPortapapeles(texto) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(enlace).then(copiado, function () {
-            copiarConTextarea(enlace) ? copiado() : noCopiado();
+          navigator.clipboard.writeText(texto).then(function () {
+            toast("Enlace del poema copiado.");
+          }, function () {
+            copiarTextoConCampo(texto);
           });
         } else {
-          copiarConTextarea(enlace) ? copiado() : noCopiado();
-        }
-      });
-      function copiarConTextarea(texto) {
-        try {
-          var ta = document.createElement("textarea");
-          ta.value = texto;
-          ta.setAttribute("readonly", "");
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          var ok = document.execCommand("copy");
-          document.body.removeChild(ta);
-          return !!ok;
-        } catch (e) {
-          return false;
+          copiarTextoConCampo(texto);
         }
       }
+      function copiarTextoConCampo(texto) {
+        var campo = document.createElement("textarea");
+        campo.value = texto;
+        campo.setAttribute("readonly", "");
+        campo.style.position = "fixed";
+        campo.style.opacity = "0";
+        document.body.appendChild(campo);
+        campo.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(campo);
+        toast(ok ? "Enlace del poema copiado." : "No se pudo copiar el enlace.");
+      }
+      $("btn-copiar-enlace").addEventListener("click", function () {
+        if (!poemaActual) return;
+        copiarTextoPortapapeles(enlaceDelPoema(poemaActual));
+      });
 
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") document.body.classList.remove("sin-distracciones");
@@ -1955,6 +2154,14 @@
           var visiblesL = listaVisible();
           var ant = visiblesL[visiblesL.indexOf(poemaActual) - 1];
           if (ant) abrirPoema(ant.id);
+        }
+        /* En una reflexión de texto, las flechas pasan a la anterior
+           y a la siguiente, igual que en un poema. */
+        if (typeof reflexionActual !== "undefined" && reflexionActual && !$("vista-reflexion-texto").hidden && (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+          var visiblesT = esReflexionPrivada(reflexionActual) ? reflexionesPrivadas() : reflexionesPublicas();
+          var idxT = visiblesT.indexOf(reflexionActual);
+          var destT = visiblesT[idxT + (e.key === "ArrowRight" ? 1 : -1)];
+          if (destT) abrirReflexion(destT.id);
         }
       });
 
@@ -2018,7 +2225,7 @@
         if (!lista.length) {
           var v = document.createElement("div");
           v.className = "vacio";
-          v.textContent = "La colección privada todavía no tiene poemas. Los que se añadan marcados como privados aparecerán aquí.";
+          v.textContent = "La colección secreta todavía no tiene poemas. Los que se añadan marcados como privados aparecerán aquí.";
           caja.appendChild(v);
           return;
         }
@@ -2035,6 +2242,7 @@
           var tit = document.createElement("span");
           tit.className = "titulo";
           tit.textContent = p.titulo;
+          if (typeof favoritos !== "undefined" && favoritos[p.id]) { var fm = document.createElement("span"); fm.className = "fav-marca"; fm.setAttribute("aria-label", "Favorito"); fm.textContent = "♥"; tit.appendChild(fm); }
           wrap.appendChild(tit);
           var meta = document.createElement("span");
           meta.className = "meta";
@@ -2088,7 +2296,8 @@
           cerrarModalCodigo();
           pintarPrivada();
           pintarReflexionesPrivadas();
-          toast("Colección privada desbloqueada.");
+          pintarPrivadaReflexiones();
+          toast("Colección secreta desbloqueada.");
           irAlDestinoPrivado(destinoTrasCodigo);
         } else {
           /* Código incorrecto: se avisa y no se muestra ningún poema. */
@@ -2099,9 +2308,20 @@
       $("btn-cerrar-privada").addEventListener("click", function () {
         privadaDesbloqueada = false;
         pintarPrivada();
+        pintarReflexionesPrivadas();
+        pintarPrivadaReflexiones();
         navegar("#/poemas");
-        toast("Colección privada cerrada.");
+        toast("Colección secreta cerrada.");
       });
+
+      /* Botón de la colección secreta al final de cada página:
+         es el mismo botón en todas las vistas (portada, poemas,
+         reflexiones y cada lectura) y siempre abre el mismo popup
+         de código, que lleva a la página de la colección. */
+      var botonesSecreta = document.querySelectorAll("[data-secreta]");
+      for (var bs = 0; bs < botonesSecreta.length; bs++) {
+        botonesSecreta[bs].addEventListener("click", function () { abrirModalCodigo("privada"); });
+      }
 
       /* ---------- Popup de elección al pulsar «Entrar a leer» ---------- */
       function abrirModalElegir() { $("modal-elegir").hidden = false; }
@@ -2183,61 +2403,178 @@
       }
       var ICONO_FOTOS = '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>';
       var ICONO_TEXTO = '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>';
-      function tarjetaReflexion(r) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "reflexion-btn";
-        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("fill", "none");
-        svg.setAttribute("stroke", "currentColor");
-        svg.setAttribute("stroke-width", "1.8");
-        svg.setAttribute("stroke-linecap", "round");
-        svg.setAttribute("stroke-linejoin", "round");
-        svg.setAttribute("aria-hidden", "true");
-        svg.innerHTML = tipoReflexion(r) === "texto" ? ICONO_TEXTO : ICONO_FOTOS;
-        var cuerpo = document.createElement("span");
-        var t = document.createElement("span");
-        t.className = "t";
-        t.textContent = r.titulo;
-        var s = document.createElement("span");
-        s.className = "s";
-        s.textContent = descripcionReflexion(r);
-        cuerpo.appendChild(t); cuerpo.appendChild(s);
-        var flecha = document.createElement("span");
-        flecha.className = "flecha";
-        flecha.setAttribute("aria-hidden", "true");
-        flecha.textContent = "→";
-        btn.appendChild(svg); btn.appendChild(cuerpo); btn.appendChild(flecha);
-        btn.addEventListener("click", function () { abrirReflexion(r.id); });
-        return btn;
+      /* ---------- Reflexiones con la misma estructura que Poemas ----------
+         Destacada arriba, índice con buscador y filas agrupadas por
+         letra debajo: las mismas piezas, en el mismo orden, que en
+         la página de poemas. */
+      function reflexionDestacada() {
+        var pubs = reflexionesPublicas();
+        if (!pubs.length) return null;
+        var marcada = pubs.filter(function (r) { return r.destacado; })[0];
+        if (marcada) return marcada;
+        return pubs.slice().sort(function (a, b) {
+          return (b.fecha || "").localeCompare(a.fecha || "") ||
+            normalizar(a.titulo).localeCompare(normalizar(b.titulo), "es");
+        })[0];
       }
-      function pintarReflexiones() {
-        var caja = $("reflexiones-contenido");
+      function pintarDestacadaReflexion() {
+        var caja = $("reflexion-destacada-contenido");
+        if (!caja) return;
         caja.innerHTML = "";
-        var lista = reflexionesPublicas();
-        if (!lista.length) {
+        var r = reflexionDestacada();
+        if (!r) {
           var v = document.createElement("div");
           v.className = "vacio";
-          v.textContent = "Aún no hay reflexiones públicas. La primera que se añada aparecerá aquí.";
+          v.textContent = "Aún no hay reflexiones publicadas. La primera que se añada aparecerá destacada aquí.";
           caja.appendChild(v);
           return;
         }
-        lista.forEach(function (r) { caja.appendChild(tarjetaReflexion(r)); });
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "destacado-card";
+        card.setAttribute("aria-label", "Abrir la reflexión destacada: " + r.titulo);
+        var et = document.createElement("p");
+        et.className = "etiqueta";
+        var etTxt = document.createElement("span");
+        etTxt.textContent = "Reflexión destacada";
+        et.appendChild(etTxt);
+        if (r.fecha) {
+          var etFecha = document.createElement("time");
+          etFecha.dateTime = r.fecha;
+          etFecha.textContent = fechaLarga(r.fecha);
+          et.appendChild(etFecha);
+        }
+        var h = document.createElement("h3");
+        h.className = "serif";
+        h.textContent = r.titulo;
+        card.appendChild(et);
+        card.appendChild(h);
+        if (tipoReflexion(r) === "texto") {
+          var versos = document.createElement("div");
+          versos.className = "versos compacto";
+          pintarVersos(versos, r.texto || "", 2);
+          card.appendChild(versos);
+        } else {
+          var desc = document.createElement("p");
+          desc.className = "coleccion";
+          desc.textContent = descripcionReflexion(r);
+          card.appendChild(desc);
+        }
+        var seguir = document.createElement("span");
+        seguir.className = "seguir";
+        seguir.textContent = "Abrir la reflexión →";
+        card.appendChild(seguir);
+        card.addEventListener("click", function () { abrirReflexion(r.id); });
+        caja.appendChild(card);
+      }
+      /* Una fila del índice de reflexiones: la misma fila que usa el
+         índice de poemas (portada o inicial, título y datos a la derecha). */
+      function filaReflexion(r) {
+        var li = document.createElement("li");
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "poema-link";
+        var inicial = document.createElement("span");
+        inicial.className = "poema-cover-fallback";
+        inicial.setAttribute("aria-hidden", "true");
+        inicial.textContent = (r.titulo || "·").charAt(0).toUpperCase();
+        btn.appendChild(inicial);
+        var wrap = document.createElement("span");
+        wrap.className = "titulo-wrap";
+        var tit = document.createElement("span");
+        tit.className = "titulo";
+        tit.textContent = r.titulo;
+        wrap.appendChild(tit);
+        var meta = document.createElement("span");
+        meta.className = "meta";
+        var tipo = document.createElement("span");
+        tipo.textContent = tipoReflexion(r) === "texto" ? "Reflexión escrita" : ((r.fotos ? r.fotos.length : 0) + " fotos");
+        meta.appendChild(tipo);
+        if (r.fecha) {
+          var time = document.createElement("time");
+          time.dateTime = r.fecha;
+          time.textContent = fechaLarga(r.fecha);
+          meta.appendChild(time);
+        }
+        btn.appendChild(wrap); btn.appendChild(meta);
+        btn.addEventListener("click", function () { abrirReflexion(r.id); });
+        li.appendChild(btn);
+        return li;
+      }
+      /* Pinta una lista de reflexiones agrupada por letra inicial,
+         igual que el índice de poemas. */
+      function pintarListaReflexiones(caja, lista, mensajeVacio) {
+        caja.innerHTML = "";
+        if (!lista.length) {
+          var v = document.createElement("div");
+          v.className = "vacio";
+          v.textContent = mensajeVacio;
+          caja.appendChild(v);
+          return;
+        }
+        var letraActual = "";
+        var ul = null;
+        lista.forEach(function (r) {
+          var letra = (normalizar(r.titulo).charAt(0) || "#").toUpperCase();
+          if (letra !== letraActual) {
+            letraActual = letra;
+            var h = document.createElement("p");
+            h.className = "letra";
+            h.textContent = letra;
+            caja.appendChild(h);
+            ul = document.createElement("ul");
+            ul.className = "indice-lista";
+            caja.appendChild(ul);
+          }
+          ul.appendChild(filaReflexion(r));
+        });
+      }
+      function ordenarReflexiones(lista) {
+        return lista.slice().sort(function (a, b) {
+          return normalizar(a.titulo).localeCompare(normalizar(b.titulo), "es");
+        });
+      }
+      function pintarReflexiones() {
+        var caja = $("reflexiones-contenido");
+        if (!reflexionesPublicas().length) {
+          pintarListaReflexiones(caja, [], "Aún no hay reflexiones públicas. La primera que se añada aparecerá aquí.");
+          return;
+        }
+        var lista = ordenarReflexiones(reflexionesPublicas().filter(function (r) {
+          return !busquedaRefl || normalizar(r.titulo).indexOf(normalizar(busquedaRefl)) !== -1;
+        }));
+        pintarListaReflexiones(caja, lista, "Ninguna reflexión coincide con esa búsqueda.");
       }
       function pintarReflexionesPrivadas() {
         var caja = $("reflexiones-privadas-contenido");
         caja.innerHTML = "";
         if (!privadaDesbloqueada) return;
-        var lista = reflexionesPrivadas();
-        if (!lista.length) {
-          var v = document.createElement("div");
-          v.className = "vacio";
-          v.textContent = "Todavía no hay reflexiones privadas. Las que se añadan marcadas como privadas aparecerán aquí.";
-          caja.appendChild(v);
-          return;
-        }
-        lista.forEach(function (r) { caja.appendChild(tarjetaReflexion(r)); });
+        pintarListaReflexiones(caja, ordenarReflexiones(reflexionesPrivadas()),
+          "Todavía no hay reflexiones privadas. Las que se añadan marcadas como privadas aparecerán aquí.");
+      }
+      /* Las reflexiones de la colección secreta se pintan también
+         dentro de la propia página de la colección, junto a sus poemas. */
+      function pintarPrivadaReflexiones() {
+        var caja = $("privada-reflexiones-contenido");
+        if (!caja) return;
+        caja.innerHTML = "";
+        if (!privadaDesbloqueada) return;
+        pintarListaReflexiones(caja, ordenarReflexiones(reflexionesPrivadas()),
+          "Todavía no hay reflexiones en la colección secreta. Las que se añadan marcadas como privadas aparecerán aquí.");
+      }
+      /* Anterior / siguiente en la lectura de una reflexión de texto:
+         el mismo componente de navegación que en la lectura de un poema. */
+      function pintarNavReflexion(btn, reflexion, etiqueta) {
+        btn.innerHTML = "";
+        if (!reflexion) { btn.hidden = true; return; }
+        btn.hidden = false;
+        var small = document.createElement("small");
+        small.textContent = etiqueta;
+        var span = document.createElement("span");
+        span.className = "serif";
+        span.textContent = (etiqueta === "Anterior" ? "← " : "") + reflexion.titulo + (etiqueta === "Siguiente" ? " →" : "");
+        btn.appendChild(small); btn.appendChild(span);
+        btn.onclick = function () { abrirReflexion(reflexion.id); };
       }
       function volverDeReflexion() {
         if (reflexionActual && esReflexionPrivada(reflexionActual) && privadaDesbloqueada) {
@@ -2326,8 +2663,23 @@
         reflexionActual = r;
         if (tipoReflexion(r) === "texto") {
           $("refl-titulo").textContent = r.titulo;
+          var fr = $("refl-fecha");
+          fr.dateTime = r.fecha || "";
+          fr.textContent = fechaLarga(r.fecha);
           pintarVersos($("refl-texto"), r.texto || "");
-          $("btn-volver-reflexion").textContent = esReflexionPrivada(r) ? "← Reflexiones privadas" : "← Todas las reflexiones";
+          $("btn-volver-reflexion").textContent = esReflexionPrivada(r) ? "← Volver a reflexiones privadas" : "← Volver a reflexiones";
+          $("miga-refl").textContent = r.titulo;
+          /* Misma hoja que un poema: número de página, hojeo y
+             navegación a la reflexión anterior y a la siguiente. */
+          var visiblesRefl = esReflexionPrivada(r) ? reflexionesPrivadas() : reflexionesPublicas();
+          var idxRefl = visiblesRefl.indexOf(r);
+          $("refl-pagina").textContent = "— " + (idxRefl + 1) + " —";
+          pintarNavReflexion($("btn-refl-anterior"), visiblesRefl[idxRefl - 1], "Anterior");
+          pintarNavReflexion($("btn-refl-siguiente"), visiblesRefl[idxRefl + 1], "Siguiente");
+          var hojaRefl = $("hoja-refl");
+          hojaRefl.classList.remove("page-turn");
+          void hojaRefl.offsetWidth;
+          hojaRefl.classList.add("page-turn");
           mostrarVista("vista-reflexion-texto");
           reflexionActual = r;
           document.title = r.titulo + " · Inspira2";
@@ -2339,11 +2691,11 @@
         document.title = r.titulo + " · Inspira2";
         irAFoto(0);
       }
-      $("btn-reflexiones-privadas").addEventListener("click", function () { abrirModalCodigo("reflexiones-privadas"); });
       $("btn-cerrar-reflexiones-privadas").addEventListener("click", function () {
         privadaDesbloqueada = false;
         pintarPrivada();
         pintarReflexionesPrivadas();
+        pintarPrivadaReflexiones();
         navegar("#/reflexiones");
         toast("Reflexiones privadas cerradas.");
       });
@@ -2391,10 +2743,6 @@
         }
       }
       $("btn-compartir-pagina").addEventListener("click", compartirPagina);
-      $("btn-compartir-whatsapp").addEventListener("click", function () {
-        var mensaje = "Inspira2 — by Dhirar\n«Hay estrellas que brillan de noche y sueños que mueren sin hacer ruido.»\n" + enlaceDeLaPagina();
-        window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), "_blank", "noopener");
-      });
       /* ---------- Modo presentación ----------
          Los poemas visibles (públicos, y también los privados si la
          colección está desbloqueada) a pantalla completa, uno tras
@@ -2463,8 +2811,6 @@
         if (document.fullscreenElement && document.exitFullscreen) { document.exitFullscreen().catch(function () {}); }
         document.title = "Inspira2";
       }
-      $("btn-presentacion-portada").addEventListener("click", function () { abrirPresentacion(); });
-      $("btn-presentacion-poemas").addEventListener("click", function () { abrirPresentacion(); });
       $("btn-presentacion-poema").addEventListener("click", function () { if (poemaActual) abrirPresentacion(poemaActual.id); else abrirPresentacion(); });
       $("btn-cerrar-presentacion").addEventListener("click", cerrarPresentacion);
       $("btn-pres-prev").addEventListener("click", function () { irAPresentacion(presIdx - 1); });
@@ -2493,6 +2839,7 @@
       pintarContadores();
       pintarDestacado();
       pintarIndice();
+      pintarDestacadaReflexion();
       pintarReflexiones();
       router();
     </script>
