@@ -775,6 +775,174 @@
       body.presentando { overflow: hidden; }
       body.presentando .topbar, body.presentando footer.pie { visibility: hidden; }
 
+      /* ==========================================================
+         PRUEBA VISUAL — «libro de papel» (solo local)
+         ----------------------------------------------------------
+         Capa de acabado sobre el diseño existente: textura suave
+         de papel, hojeo al cambiar de página, letra capital,
+         divisores entre estrofas, sombras de hoja y detalles
+         dorados. No cambia los colores base: claro sigue siendo
+         blanco y azul, oscuro sigue siendo negro y morado; el
+         dorado es solo un acento fino en títulos y ornamentos.
+         ========================================================== */
+      :root {
+        --gold: #b08d4f;
+        --gold-bright: #c9a86a;
+        --gold-soft: rgba(176, 141, 79, .30);
+        --spine: rgba(30, 79, 216, .055);
+        --paper-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23p)' opacity='0.05'/%3E%3C/svg%3E");
+      }
+      [data-theme="dark"] {
+        --gold: #d3af7d;
+        --gold-bright: #e6c98f;
+        --gold-soft: rgba(211, 175, 125, .32);
+        --spine: rgba(166, 120, 255, .09);
+      }
+
+      /* Transición suave al cambiar entre modo claro y oscuro */
+      body, .topbar, .hoja, .destacado-card, .coleccion-card, .rel-card,
+      .share-card, .texto-presentacion, .foto-autor, .modal, .bubble-menu,
+      .sec-link, button, a.btn, input.buscador, .vacio, .sobre-mi,
+      .reflexion-btn, .privada-btn, footer.pie, .presentacion-full {
+        transition: background-color .55s ease, border-color .55s ease,
+                    color .4s ease, box-shadow .55s ease;
+      }
+
+      /* Fondo con textura suave de papel en toda la página */
+      body {
+        background-image: var(--paper-noise),
+          radial-gradient(ellipse 90% 55% at 50% -10%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 70%);
+        background-attachment: fixed, scroll;
+      }
+      .topbar {
+        box-shadow: 0 1px 0 var(--gold-soft), 0 14px 30px -22px rgba(20, 35, 80, .35);
+      }
+
+      /* Entrada suave de cada página, como pasar a la siguiente hoja */
+      @keyframes vista-hoja {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      #vista-portada:not([hidden]) .portada-in,
+      #vista-poemas:not([hidden]) > main,
+      #vista-reflexiones:not([hidden]) > main,
+      #vista-reflexiones-privadas:not([hidden]) > main,
+      #vista-privada:not([hidden]) > main {
+        animation: vista-hoja .45s ease both;
+      }
+
+      /* La hoja del poema: papel con grano, lomo a la izquierda,
+         borde de páginas apiladas y sombra suave y profunda */
+      .hoja {
+        background-image: var(--paper-noise),
+          linear-gradient(100deg, var(--spine), transparent 16%, transparent 94%, var(--gold-soft));
+        border-radius: 4px 12px 12px 4px;
+        box-shadow: var(--sheet-shadow),
+          1px 1px 0 color-mix(in srgb, var(--line) 70%, transparent),
+          4px 4px 0 -1px var(--paper),
+          4px 4px 0 0 color-mix(in srgb, var(--line) 55%, transparent),
+          7px 7px 0 -2px var(--paper),
+          7px 7px 0 -1px color-mix(in srgb, var(--line) 40%, transparent);
+      }
+      .hoja::after {
+        content: ""; position: absolute; top: 0; bottom: 0;
+        left: clamp(12px, 2.6vw, 22px); width: 1px;
+        background: linear-gradient(to bottom, transparent 4%, var(--gold-soft), transparent 96%);
+        pointer-events: none;
+      }
+      /* Hojeo: la hoja entra girando ligeramente desde el lomo */
+      @keyframes hojeo {
+        0% { opacity: 0; transform: perspective(1400px) rotateY(-7deg) translateX(24px); }
+        55% { opacity: 1; }
+        100% { opacity: 1; transform: perspective(1400px) rotateY(0deg) translateX(0); }
+      }
+      .hoja.page-turn { animation: hojeo .55s cubic-bezier(.22, .8, .3, 1) both; transform-origin: left center; }
+      #vista-reflexion-texto:not([hidden]) .hoja { animation: hojeo .55s cubic-bezier(.22, .8, .3, 1) both; transform-origin: left center; }
+      @keyframes pres-hoja {
+        from { opacity: 0; transform: translateX(26px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+      .presentacion-main.pres-turn { animation: pres-hoja .45s ease both; }
+      .presentacion-full {
+        background-image: var(--paper-noise);
+      }
+
+      /* Detalles dorados sutiles en los títulos */
+      .portada h1::after, .hoja h1::after {
+        content: ""; display: block; height: 2px; border-radius: 2px;
+        background: linear-gradient(90deg, transparent, var(--gold) 30%, var(--accent) 50%, var(--gold) 70%, transparent);
+        opacity: .75;
+      }
+      .portada h1::after { width: min(180px, 55vw); margin: 20px auto 0; }
+      .hoja h1::after { width: min(120px, 45vw); margin: 16px auto 0; }
+      .bloque-head h2 { position: relative; padding-bottom: 9px; }
+      .bloque-head h2::after {
+        content: ""; position: absolute; left: 0; bottom: 0;
+        width: 46px; height: 2px; border-radius: 2px;
+        background: linear-gradient(90deg, var(--gold), var(--accent));
+        opacity: .8;
+      }
+      .hoja .col, .etiqueta { color: color-mix(in srgb, var(--accent) 76%, var(--gold)); }
+      .hoja .num-pagina { color: color-mix(in srgb, var(--faint) 55%, var(--gold)); }
+      .brand-name { text-shadow: 0 1px 0 var(--gold-soft); }
+      .destacado-card, .texto-presentacion, .share-card, .sobre-mi {
+        background-image: var(--paper-noise);
+      }
+
+      /* Letra capital al inicio de cada poema (solo lectura en hoja
+         y en presentación; el texto no se toca) */
+      .hoja .versos .estrofa:first-child .linea:first-child::first-letter {
+        float: left;
+        font-size: 3.35em; line-height: .78; font-weight: 600;
+        padding: .05em .13em 0 0;
+        color: var(--accent);
+        text-shadow: 2px 2px 0 var(--gold-soft);
+      }
+      .presentacion-main .versos .estrofa:first-child .linea:first-child::first-letter {
+        font-size: 2.1em; line-height: 1; font-weight: 600;
+        color: var(--accent);
+        text-shadow: 1px 1px 0 var(--gold-soft);
+      }
+
+      /* Divisores elegantes entre estrofas: filete dorado y rombo */
+      .hoja .versos .estrofa + .estrofa::before {
+        content: "✦"; display: block; text-align: center;
+        width: min(150px, 55%); margin: 0 auto 1.05em; padding-top: .5em;
+        border-top: 1px solid var(--gold-soft);
+        color: var(--gold); font-size: .72em; line-height: 1; letter-spacing: .2em;
+      }
+      .presentacion-main .versos .estrofa + .estrofa::before {
+        content: "✦"; display: block; text-align: center;
+        width: min(120px, 50%); margin: 0 auto .9em; padding-top: .45em;
+        border-top: 1px solid var(--gold-soft);
+        color: var(--gold); font-size: .68em; line-height: 1;
+      }
+      @media (max-width: 560px) {
+        .hoja .versos .estrofa:first-child .linea:first-child::first-letter { font-size: 2.9em; }
+        .hoja {
+          box-shadow: var(--sheet-shadow),
+            4px 4px 0 -1px var(--paper),
+            4px 4px 0 0 color-mix(in srgb, var(--line) 55%, transparent);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .hoja.page-turn, #vista-reflexion-texto:not([hidden]) .hoja,
+        .presentacion-main.pres-turn,
+        #vista-portada:not([hidden]) .portada-in,
+        #vista-poemas:not([hidden]) > main,
+        #vista-reflexiones:not([hidden]) > main,
+        #vista-reflexiones-privadas:not([hidden]) > main,
+        #vista-privada:not([hidden]) > main { animation: none; }
+        body, .topbar, .hoja, .destacado-card, .coleccion-card, .rel-card,
+        .share-card, .texto-presentacion, .foto-autor, .modal, .bubble-menu,
+        .sec-link, button, a.btn, input.buscador, .vacio, .sobre-mi,
+        .reflexion-btn, .privada-btn, footer.pie, .presentacion-full { transition: none; }
+      }
+      @media print {
+        body, .hoja, .presentacion-full { background-image: none; }
+        .hoja .versos .estrofa + .estrofa::before { border-top-color: #ccc; color: #999; }
+      }
+
       /* ---------- Impresión: cada poema como hoja de libro ---------- */
       @media print {
         .topbar, #vista-portada, #vista-poemas, #vista-reflexiones, #vista-reflexiones-privadas, #vista-privada, #vista-reflexion, #vista-reflexion-texto, #vista-presentacion, footer.pie, .poema-toolbar, .bubble-wrap, .poema-nav, .page-nav,
@@ -1512,6 +1680,12 @@
         f.dateTime = p.fecha || "";
         f.textContent = fechaLarga(p.fecha);
         pintarVersos($("hoja-versos"), p.texto);
+        /* Hojeo: se reinicia la animación de la hoja en cada poema,
+           también al pasar al anterior o al siguiente sin cambiar de vista. */
+        var hojaEl = $("hoja");
+        hojaEl.classList.remove("page-turn");
+        void hojaEl.offsetWidth;
+        hojaEl.classList.add("page-turn");
         $("hoja-pagina").textContent = "— " + (idx + 1) + " —";
         // Anterior / siguiente
         pintarNavPoema($("btn-anterior"), visibles[idx - 1], "Anterior");
@@ -2251,6 +2425,11 @@
         if (p.portada) { img.src = p.portada; img.alt = p.portadaAlt || ""; img.hidden = false; }
         else { img.hidden = true; img.removeAttribute("src"); }
         pintarVersos($("pres-versos"), p.texto);
+        /* Hojeo suave también al pasar de poema en la presentación. */
+        var presMain = $("pres-main");
+        presMain.classList.remove("pres-turn");
+        void presMain.offsetWidth;
+        presMain.classList.add("pres-turn");
         $("pres-contador").textContent = (presIdx + 1) + " / " + presLista.length;
         $("btn-pres-prev").disabled = presLista.length < 2;
         $("btn-pres-next").disabled = presLista.length < 2;
