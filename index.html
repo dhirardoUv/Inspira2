@@ -449,6 +449,23 @@
         margin-top: auto; padding-top: 6px;
         color: var(--accent); font-size: .88rem; font-weight: 600;
       }
+      /* Número romano del capítulo: como en un libro, cada poema
+         lleva su capítulo en romanos en la tarjeta del índice. */
+      .poema-card .romano {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.35rem; font-weight: 600; letter-spacing: .14em;
+        color: var(--gold, #b08d4f); line-height: 1; flex: none;
+        padding-top: 2px;
+      }
+      .poema-card-top .romano-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+      .poema-card-top .cap-etiqueta {
+        font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+        color: var(--faint); font-weight: 600; font-family: "Montserrat", ui-sans-serif, sans-serif;
+      }
+      .destacado-card .romano-destacado {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 1.05rem; letter-spacing: .12em; color: var(--gold, #b08d4f); font-weight: 600;
+      }
       @media (max-width: 480px) {
         .indice-grid { grid-template-columns: 1fr; }
         .poema-card { min-height: 0; }
@@ -562,24 +579,24 @@
       }
       .bubble-action:hover { background: var(--accent-soft); border-color: transparent; color: var(--ink); }
       .bubble-action svg { flex: none; }
-      /* «Tarjeta para regalar» destacado: más grande y visible en la barra del poema y en la burbuja */
+      /* «Tarjeta para regalar»: botón compacto en la barra del poema y en la burbuja */
       .poema-toolbar button.btn-tarjeta-destacado {
         background: var(--accent); border-color: var(--accent); color: #fff;
-        min-height: 54px; padding: .7rem 1.35rem; font-size: 1.1rem; font-weight: 600;
-        border-radius: 999px; box-shadow: var(--sheet-shadow);
+        min-height: 38px; padding: .35rem .85rem; font-size: .88rem; font-weight: 600;
+        border-radius: 999px; box-shadow: var(--shadow);
       }
       .poema-toolbar button.btn-tarjeta-destacado:hover { background: var(--accent); border-color: var(--accent); color: #fff; filter: brightness(1.1); }
-      .poema-toolbar button.btn-tarjeta-destacado svg { width: 24px; height: 24px; flex: none; }
+      .poema-toolbar button.btn-tarjeta-destacado svg { width: 17px; height: 17px; flex: none; }
       .bubble-action.bubble-action-destacada {
         background: var(--accent); border-color: var(--accent); color: #fff;
-        min-height: 60px; padding: .85rem 1rem; font-size: 1.1rem; font-weight: 600;
-        border-radius: 14px; margin: 4px 0;
+        min-height: 42px; padding: .45rem .7rem; font-size: .9rem; font-weight: 600;
+        border-radius: 10px; margin: 2px 0;
       }
       .bubble-action.bubble-action-destacada:hover { background: var(--accent); border-color: var(--accent); color: #fff; filter: brightness(1.1); }
-      .bubble-action.bubble-action-destacada svg { width: 24px; height: 24px; }
+      .bubble-action.bubble-action-destacada svg { width: 17px; height: 17px; }
       @media (max-width: 640px) {
-        .poema-toolbar button.btn-tarjeta-destacado { flex: 1 1 100%; min-height: 56px; font-size: 1.12rem; }
-        .bubble-action.bubble-action-destacada { min-height: 62px; }
+        .poema-toolbar button.btn-tarjeta-destacado { flex: 0 1 auto; min-height: 40px; font-size: .88rem; }
+        .bubble-action.bubble-action-destacada { min-height: 44px; }
       }
       .bubble-divider { height: 1px; background: var(--line); margin: 6px 4px; flex: none; }
       .bubble-font {
@@ -612,6 +629,37 @@
       .hoja .col {
         text-align: center; font-size: .8rem; letter-spacing: .22em; text-transform: uppercase;
         color: var(--accent); margin: 0 0 18px; font-weight: 600;
+      }
+      .hoja .capitulo-label {
+        text-align: center; font-family: "Montserrat", ui-sans-serif, sans-serif;
+        font-size: .78rem; letter-spacing: .22em; text-transform: uppercase;
+        color: var(--accent); font-weight: 600; margin: 0 0 6px;
+      }
+      .hoja .capitulo-label .romano-grande {
+        display: block; font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 2rem; letter-spacing: .18em; text-transform: none;
+        color: var(--gold, #b08d4f); font-weight: 600; line-height: 1.1; margin-top: 2px;
+      }
+      /* Efecto máquina de escribir: cursor que parpadea al final
+         de la línea que se está escribiendo. */
+      .type-cursor {
+        display: inline-block; width: 2px; height: 1em;
+        background: var(--accent); margin-left: 1px; vertical-align: -0.12em;
+        animation: type-parpadeo 0.85s step-end infinite;
+      }
+      @keyframes type-parpadeo { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+      .versos.escribiendo { cursor: pointer; }
+      .btn-saltar-maquina {
+        display: inline-flex; align-items: center; gap: .4rem;
+        font-size: .82rem; color: var(--muted); background: transparent;
+        border-color: transparent; min-height: 36px; padding: .3rem .6rem;
+      }
+      .btn-saltar-maquina:hover { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+      @media (prefers-reduced-motion: reduce) {
+        .type-cursor { animation: none; }
+      }
+      @media print {
+        .type-cursor, .btn-saltar-maquina { display: none !important; }
       }
       .hoja h1 { text-align: center; font-size: clamp(1.7rem, 1.3rem + 2.6vw, 2.9rem); font-weight: 600; margin: 0 0 10px; line-height: 1.18; }
       #hoja h1 { margin-bottom: clamp(26px, 5vw, 40px); }
@@ -1322,7 +1370,7 @@
         <section class="bloque" id="indice" aria-labelledby="h-indice">
           <div class="bloque-head">
             <h2 id="h-indice">Índice de poemas</h2>
-            <p>Por título, de la A a la Z</p>
+            <p>Capítulos I, II, III… · Por título, de la A a la Z</p>
           </div>
           <input class="buscador" id="buscador" type="search" placeholder="Buscar por título…" autocomplete="off" aria-label="Buscar un poema por su título" />
           <div id="indice-contenido"></div>
@@ -1546,8 +1594,10 @@
       </div>
 
       <article class="hoja" id="hoja">
+        <p class="capitulo-label" id="hoja-capitulo"></p>
         <h1 id="hoja-titulo"></h1>
         <div class="versos" id="hoja-versos"></div>
+        <div style="text-align:center;margin-top:18px"><button type="button" class="btn-saltar-maquina" id="btn-saltar-maquina" hidden>Toca para verlo entero →</button></div>
         <p class="num-pagina" id="hoja-pagina"></p>
       </article>
 
@@ -2430,6 +2480,116 @@
         var mes = meses[parseInt(partes[1], 10) - 1] || "";
         return parseInt(partes[2], 10) + " de " + mes + " de " + partes[0];
       }
+      /* ---------- Números romanos: capítulos del libro ----------
+         Cada poema es un capítulo: I, II, III… El número sale de
+         su posición en el índice ordenado de la A a la Z, así la
+         tarjeta del índice y la hoja del poema siempre coinciden.
+         En la colección secreta la numeración es propia, también
+         de la A a la Z dentro de la secreta. */
+      function aRomano(n) {
+        if (!n || n < 1) return "";
+        var tabla = [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+        var res = "";
+        var resto = n;
+        for (var i = 0; i < tabla.length; i++) {
+          while (resto >= tabla[i][0]) { res += tabla[i][1]; resto -= tabla[i][0]; }
+        }
+        return res;
+      }
+      function ordenAlfabetico(lista) {
+        return lista.slice().sort(function (a, b) {
+          return normalizar(a.titulo).localeCompare(normalizar(b.titulo), "es");
+        });
+      }
+      function mapaRomanosDe(lista) {
+        var orden = ordenAlfabetico(lista);
+        var mapa = {};
+        orden.forEach(function (p, i) { mapa[p.id] = aRomano(i + 1); });
+        return mapa;
+      }
+      function romanoDePoema(p) {
+        if (!p) return "";
+        var fuente = esPrivado(p) ? poemasPrivados() : poemasPublicos();
+        var mapa = mapaRomanosDe(fuente);
+        return mapa[p.id] || "";
+      }
+      /* ---------- Efecto máquina de escribir ----------
+         Al abrir un poema, sus versos aparecen letra a letra en
+         la hoja, como si se estuvieran escribiendo en ese momento.
+         El texto no se toca: solo se revela poco a poco. Tocar la
+         hoja o el botón «verlo entero» lo muestra completo al
+         instante, y si el sistema pide reducir el movimiento se
+         muestra entero sin animación. */
+      var maquinaTimer = null;
+      var maquinaEstado = null;
+      function detenerMaquina() {
+        if (maquinaTimer) { clearTimeout(maquinaTimer); maquinaTimer = null; }
+      }
+      function completarMaquina() {
+        detenerMaquina();
+        if (!maquinaEstado) return;
+        var est = maquinaEstado;
+        maquinaEstado = null;
+        est.lineas.forEach(function (el, i) { el.textContent = est.textos[i]; });
+        if (est.cursor && est.cursor.parentNode) est.cursor.parentNode.removeChild(est.cursor);
+        if (est.contenedor) { est.contenedor.classList.remove("escribiendo"); est.contenedor.removeAttribute("aria-label"); }
+        var btn = $("btn-saltar-maquina");
+        if (btn) btn.hidden = true;
+      }
+      function iniciarMaquinaDeEscribir(contenedor) {
+        completarMaquina();
+        if (!contenedor) return;
+        var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+        if (reduce) return;
+        var lineas = Array.prototype.slice.call(contenedor.querySelectorAll(".linea"));
+        if (!lineas.length) return;
+        var textos = lineas.map(function (el) { return el.textContent; });
+        var total = textos.join("").length;
+        if (!total) return;
+        lineas.forEach(function (el) { el.textContent = ""; });
+        var cursor = document.createElement("span");
+        cursor.className = "type-cursor";
+        cursor.setAttribute("aria-hidden", "true");
+        contenedor.setAttribute("aria-label", textos.join("\n"));
+        contenedor.classList.add("escribiendo");
+        var btnSaltar = $("btn-saltar-maquina");
+        if (btnSaltar) btnSaltar.hidden = false;
+        maquinaEstado = { contenedor: contenedor, lineas: lineas, textos: textos, cursor: cursor, li: 0, ci: 0 };
+        function paso() {
+          if (!maquinaEstado) return;
+          var est = maquinaEstado;
+          /* Si la vista ya no es la del poema, se completa y se para. */
+          if ($("vista-poema").hidden) { completarMaquina(); return; }
+          if (est.li >= est.lineas.length) { completarMaquina(); return; }
+          var el = est.lineas[est.li];
+          var texto = est.textos[est.li];
+          if (est.ci < texto.length) {
+            el.textContent = texto.slice(0, est.ci + 1);
+            if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+            el.appendChild(cursor);
+            est.ci++;
+            /* Velocidad de escritura: rápida pero legible */
+            maquinaTimer = setTimeout(paso, 16);
+          } else {
+            /* Fin de línea: pequeña pausa, más larga si cambia de estrofa */
+            if (cursor.parentNode) cursor.parentNode.removeChild(cursor);
+            var esUltimaDeEstrofa = false;
+            var padre = el.parentNode;
+            if (padre && el === padre.lastElementChild) esUltimaDeEstrofa = true;
+            /* Si la siguiente línea es la firma, pausa un poco más */
+            est.li++; est.ci = 0;
+            if (est.li < est.lineas.length) {
+              var sigEl = est.lineas[est.li];
+              sigEl.appendChild(cursor);
+            }
+            maquinaTimer = setTimeout(paso, esUltimaDeEstrofa ? 260 : 90);
+          }
+        }
+        /* Primera línea: poner el cursor y arrancar */
+        if (lineas[0]) lineas[0].appendChild(cursor);
+        maquinaTimer = setTimeout(paso, 220);
+      }
+
       var toastTimer = null;
       function toast(msg) {
         var t = $("toast");
@@ -2554,6 +2714,11 @@
         var etTxt = document.createElement("span");
         etTxt.textContent = p.etiqueta ? p.etiqueta : "Poema destacado";
         et.appendChild(etTxt);
+        var romDest = document.createElement("span");
+        romDest.className = "romano-destacado";
+        var romDestTxt = romanoDePoema(p);
+        romDest.textContent = romDestTxt ? "Capítulo " + romDestTxt : "";
+        et.appendChild(romDest);
         var h = document.createElement("h3");
         h.className = "serif";
         h.textContent = p.titulo;
@@ -2601,6 +2766,11 @@
         etFecha.setAttribute("datetime", iso);
         etFecha.textContent = fechaLarga(iso);
         et.appendChild(etTxt);
+        var romDia = document.createElement("span");
+        romDia.className = "romano-destacado";
+        var romDiaTxt = romanoDePoema(p);
+        romDia.textContent = romDiaTxt ? "Capítulo " + romDiaTxt : "";
+        et.appendChild(romDia);
         et.appendChild(etFecha);
         var h = document.createElement("h3");
         h.className = "serif";
@@ -2630,18 +2800,32 @@
       }
       /* Una tarjeta del índice de poemas: título, primer verso en
          pequeño como adelanto y corazón si es favorito. */
-      function crearTarjetaIndice(p) {
+      function crearTarjetaIndice(p, romano) {
+        var rom = romano || romanoDePoema(p);
         var li = document.createElement("li");
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "poema-card";
-        btn.setAttribute("aria-label", "Leer el poema: " + p.titulo);
+        btn.setAttribute("aria-label", "Leer el poema: " + p.titulo + (rom ? " — Capítulo " + rom : ""));
         var top = document.createElement("span");
         top.className = "poema-card-top";
+        var wrapRom = document.createElement("span");
+        wrapRom.className = "romano-wrap";
+        if (rom) {
+          var capLab = document.createElement("span");
+          capLab.className = "cap-etiqueta";
+          capLab.textContent = "Capítulo";
+          var romEl = document.createElement("span");
+          romEl.className = "romano";
+          romEl.textContent = rom;
+          wrapRom.appendChild(capLab);
+          wrapRom.appendChild(romEl);
+        }
         var tit = document.createElement("span");
         tit.className = "titulo";
         tit.textContent = p.titulo;
-        top.appendChild(tit);
+        wrapRom.appendChild(tit);
+        top.appendChild(wrapRom);
         if (typeof favoritos !== "undefined" && favoritos[p.id]) {
           var corazon = document.createElement("span");
           corazon.className = "poema-card-fav";
@@ -2669,6 +2853,7 @@
       function pintarIndice() {
         var caja = $("indice-contenido");
         caja.innerHTML = "";
+        var mapaRom = mapaRomanosDe(poemasPublicos());
         var lista = poemasPublicos().filter(function (p) {
           return !busqueda || normalizar(p.titulo).indexOf(normalizar(busqueda)) !== -1;
         }).slice().sort(function (a, b) {
@@ -2702,7 +2887,7 @@
             ul.className = "indice-grid";
             caja.appendChild(ul);
           }
-          ul.appendChild(crearTarjetaIndice(p));
+          ul.appendChild(crearTarjetaIndice(p, mapaRom[p.id]));
         });
       }
 
@@ -2724,7 +2909,10 @@
           abrirModalCodigo(p.id);
           return;
         }
-        var visibles = listaVisible();
+        /* Navegación como un libro: anterior/siguiente siguen el
+           orden de capítulos (alfabético, el del índice en romanos),
+           dentro de la misma colección (pública o secreta). */
+        var visibles = ordenAlfabetico(esPrivado(p) ? poemasPrivados() : poemasPublicos());
         var idx = visibles.indexOf(p);
         poemaActual = p;
         mostrarVista("vista-poema");
@@ -2745,15 +2933,29 @@
           if (elAccion) elAccion.hidden = esSecreto;
         });
         document.title = p.titulo + " · Inspira2";
+        var romHoja = romanoDePoema(p);
+        var capEl = $("hoja-capitulo");
+        if (capEl) {
+          capEl.innerHTML = "";
+          var capTxt = document.createElement("span");
+          capTxt.textContent = "Capítulo";
+          var romGrande = document.createElement("span");
+          romGrande.className = "romano-grande";
+          romGrande.textContent = romHoja;
+          capEl.appendChild(capTxt);
+          capEl.appendChild(romGrande);
+        }
         $("hoja-titulo").textContent = p.titulo;
         pintarVersos($("hoja-versos"), p.texto);
+        /* Efecto máquina de escribir: el poema se escribe letra a letra */
+        iniciarMaquinaDeEscribir($("hoja-versos"));
         /* Hojeo: se reinicia la animación de la hoja en cada poema,
            también al pasar al anterior o al siguiente sin cambiar de vista. */
         var hojaEl = $("hoja");
         hojaEl.classList.remove("page-turn");
         void hojaEl.offsetWidth;
         hojaEl.classList.add("page-turn");
-        $("hoja-pagina").textContent = "— " + (idx + 1) + " —";
+        $("hoja-pagina").textContent = romHoja ? "— " + romHoja + " —" : "— " + (idx + 1) + " —";
         // Anterior / siguiente
         pintarNavPoema($("btn-anterior"), visibles[idx - 1], "Anterior");
         pintarNavPoema($("btn-siguiente"), visibles[idx + 1], "Siguiente");
@@ -2764,7 +2966,8 @@
         if (!poema) { btn.hidden = true; return; }
         btn.hidden = false;
         var small = document.createElement("small");
-        small.textContent = etiqueta;
+        var romNav = (typeof romanoDePoema === "function") ? romanoDePoema(poema) : "";
+        small.textContent = romNav ? etiqueta + " · Capítulo " + romNav : etiqueta;
         var span = document.createElement("span");
         span.className = "serif";
         span.textContent = (etiqueta === "Anterior" ? "← " : "") + poema.titulo + (etiqueta === "Siguiente" ? " →" : "");
@@ -2797,7 +3000,7 @@
         }
       }
       function mostrarVista(id) {
-        if (id !== "vista-poema") poemaActual = null;
+        if (id !== "vista-poema") { poemaActual = null; if (typeof completarMaquina === "function") completarMaquina(); }
         cerrarBubble();
         VISTAS.forEach(function (v) { $(v).hidden = v !== id; });
         marcarSeccion(RUTA_DE_VISTA[id] || "inicio");
@@ -2924,6 +3127,10 @@
 
       /* ---------- Controles ---------- */
       $("btn-entrar").addEventListener("click", abrirModalElegir);
+      /* Máquina de escribir: tocar la hoja o el botón la completa al instante */
+      if ($("btn-saltar-maquina")) $("btn-saltar-maquina").addEventListener("click", function () { completarMaquina(); });
+      if ($("hoja-versos")) $("hoja-versos").addEventListener("click", function () { if (maquinaEstado) completarMaquina(); });
+      if ($("hoja")) $("hoja").addEventListener("click", function (e) { if (maquinaEstado && e.target.closest && !e.target.closest("button")) completarMaquina(); });
       $("btn-volver").addEventListener("click", function () {
         if (poemaActual && esPrivado(poemaActual) && privadaDesbloqueada) { navegar("#/privada"); }
         else { navegar("#/poemas"); }
@@ -3115,8 +3322,10 @@
          @media print dejan solo la hoja del poema (sin barra,
          navegación ni botones). */
       $("btn-imprimir").addEventListener("click", function () {
+        if (typeof completarMaquina === "function") completarMaquina();
         window.print();
       });
+      window.addEventListener("beforeprint", function () { if (typeof completarMaquina === "function") completarMaquina(); });
 
       /* Copiar enlace: copia el enlace directo del poema abierto
          (la dirección pública con #/poema/<id>), el mismo que
@@ -3156,13 +3365,19 @@
         if (e.key === "Escape") document.body.classList.remove("sin-distracciones");
         if (!$("vista-presentacion").hidden) return;
         if (poemaActual && document.body.classList.contains("sin-distracciones")) return;
+        if (poemaActual && maquinaEstado && (e.key === "Enter" || e.key === " ")) {
+          /* Mientras se escribe, Enter o espacio lo muestra entero */
+          if (!$("vista-poema").hidden) { completarMaquina(); return; }
+        }
         if (poemaActual && e.key === "ArrowRight") {
-          var visiblesR = listaVisible();
+          if (maquinaEstado) completarMaquina();
+          var visiblesR = ordenAlfabetico(esPrivado(poemaActual) ? poemasPrivados() : poemasPublicos());
           var sig = visiblesR[visiblesR.indexOf(poemaActual) + 1];
           if (sig) abrirPoema(sig.id);
         }
         if (poemaActual && e.key === "ArrowLeft") {
-          var visiblesL = listaVisible();
+          if (maquinaEstado) completarMaquina();
+          var visiblesL = ordenAlfabetico(esPrivado(poemaActual) ? poemasPrivados() : poemasPublicos());
           var ant = visiblesL[visiblesL.indexOf(poemaActual) - 1];
           if (ant) abrirPoema(ant.id);
         }
@@ -3743,6 +3958,7 @@
         var caja = $("privada-contenido");
         caja.innerHTML = "";
         if (!privadaDesbloqueada) return;
+        var mapaRomPriv = mapaRomanosDe(poemasPrivados());
         var lista = poemasPrivados().slice().sort(function (a, b) {
           return normalizar(a.titulo).localeCompare(normalizar(b.titulo), "es");
         });
@@ -3756,7 +3972,7 @@
         var ul = document.createElement("ul");
         ul.className = "indice-grid";
         lista.forEach(function (p) {
-          ul.appendChild(crearTarjetaIndice(p));
+          ul.appendChild(crearTarjetaIndice(p, mapaRomPriv[p.id]));
         });
         caja.appendChild(ul);
       }
