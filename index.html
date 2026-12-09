@@ -4,9 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <meta name="description" content="Mis poemas — página de lectura de los poemas de Dhirar, organizada por colecciones." />
+    <meta name="description" content="inspira2 by Dhirar — página de lectura de los poemas de Dhirar, organizada por colecciones." />
     <link rel="icon" href="data:," />
-    <title>Mis poemas</title>
+    <title>inspira2 by Dhirar</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
@@ -352,7 +352,7 @@
   <body>
     <header class="topbar">
       <div class="topbar-in">
-        <a class="brand" href="#" id="brand-link">Mis <em>&nbsp;poemas</em></a>
+        <a class="brand" href="#" id="brand-link">inspira2 <em>&nbsp;by Dhirar</em></a>
         <nav aria-label="Navegación principal">
           <a class="nav-link" href="#colecciones" data-nav="colecciones">Colecciones</a>
           <a class="nav-link indice" href="#indice" data-nav="indice">Índice</a>
@@ -371,7 +371,7 @@
     <div id="vista-inicio">
       <section class="welcome" aria-label="Bienvenida">
         <div class="rule" aria-hidden="true"></div>
-        <h1>Mis <em>poemas</em></h1>
+        <h1>inspira2 <em>by Dhirar</em></h1>
         <!-- Frase de presentación: cámbiala por la tuya. -->
         <p class="frase">Poesía para leer despacio, poema a poema, como quien pasa las páginas de un libro.</p>
         <p class="autor">Dhirar</p>
@@ -465,7 +465,7 @@
     <button type="button" class="salir-lectura" id="btn-salir-lectura">Salir del modo lectura</button>
 
     <footer class="pie">
-      <span class="serif">Mis poemas</span>
+      <span class="serif">inspira2 by Dhirar</span>
       Dhirar · Página de solo lectura
     </footer>
 
@@ -740,7 +740,7 @@
         if (idx === -1) { mostrarInicio(); return; }
         var p = POEMAS[idx];
         poemaActual = p;
-        document.title = p.titulo + " · Mis poemas";
+        document.title = p.titulo + " · inspira2 by Dhirar";
         $("vista-inicio").hidden = true;
         $("vista-poema").hidden = false;
         document.body.classList.remove("sin-distracciones");
@@ -789,7 +789,7 @@
       }
       function mostrarInicio() {
         poemaActual = null;
-        document.title = "Mis poemas";
+        document.title = "inspira2 by Dhirar";
         document.body.classList.remove("sin-distracciones");
         $("vista-poema").hidden = true;
         $("vista-inicio").hidden = false;
