@@ -1660,6 +1660,7 @@
         {
           id: "cada-dia",
           titulo: "Cada día",
+          privado: true,
           texto: "Cada día muero\n" +
                  "un poco más.\n" +
                  "Despierto,\n" +
@@ -1932,6 +1933,7 @@
         {
           id: "me-echo-de-menos",
           titulo: "Me echo de menos",
+          privado: true,
           texto: "El día me atraviesa sin mirarme,\n" +
                  "como si otro lo viviera con mi nombre.\n" +
                  "\n" +
@@ -1981,6 +1983,7 @@
         {
           id: "mist",
           titulo: "Mist",
+          privado: true,
           texto: "Navigating through the mist,\n" +
                  "My eyes tear up and I can’t rest,\n" +
                  "My mind battling my soul,\n" +
@@ -2061,6 +2064,7 @@
         {
           id: "saving-souls",
           titulo: "Saving Souls",
+          privado: true,
           texto: "Look at you, comforting people with\n" +
                  "words you should’ve been told.\n" +
                  "Sewing wounds with gentle hands\n" +
@@ -2085,6 +2089,7 @@
         {
           id: "lost-in-your-eyes",
           titulo: "Lost in Your Eyes",
+          privado: true,
           texto: "An imaginary bridge,\n" +
                  "a path        that leads to your smile;\n" +
                  "a thousand languages fill the world,\n" +
@@ -2181,6 +2186,7 @@
         {
           id: "de-tanto-salvar",
           titulo: "De tanto salvar",
+          privado: true,
           texto: "De tanto salvar naufragios,\n" +
                  "olvidé\n" +
                  "que yo también me sabía hundir.\n" +
@@ -2564,6 +2570,14 @@
         if (esPrivado(p)) { migaSec.textContent = "Colección secreta"; migaSec.setAttribute("href", "#/privada"); }
         else { migaSec.textContent = "Poemas"; migaSec.setAttribute("href", "#/poemas"); }
         actualizarFavorito();
+        /* Colección secreta: se puede leer con el código, pero no compartir.
+           Para un poema privado se ocultan compartir, WhatsApp, Copiar enlace,
+           descargar imagen y la tarjeta foto, tanto en la barra como en la burbuja. */
+        var esSecreto = esPrivado(p);
+        ["btn-copiar-enlace", "btn-whatsapp", "btn-descargar-imagen", "btn-tarjeta-regalo", "btn-tarjeta-toolbar"].forEach(function (idAccion) {
+          var elAccion = $(idAccion);
+          if (elAccion) elAccion.hidden = esSecreto;
+        });
         document.title = p.titulo + " · Inspira2";
         $("hoja-titulo").textContent = p.titulo;
         pintarVersos($("hoja-versos"), p.texto);
@@ -2869,7 +2883,7 @@
         return URL_PUBLICA + "#/poema/" + encodeURIComponent(p.id);
       }
       $("btn-whatsapp").addEventListener("click", function () {
-        if (!poemaActual) return;
+        if (!poemaActual || esPrivado(poemaActual)) return;
         var mensaje = "«" + poemaActual.titulo + "» — Inspira2\n" + enlaceDelPoema(poemaActual);
         window.open("https://wa.me/?text=" + encodeURIComponent(mensaje), "_blank", "noopener");
       });
@@ -2912,7 +2926,7 @@
         toast(ok ? "Enlace del poema copiado." : "No se pudo copiar el enlace.");
       }
       $("btn-copiar-enlace").addEventListener("click", function () {
-        if (!poemaActual) return;
+        if (!poemaActual || esPrivado(poemaActual)) return;
         copiarTextoPortapapeles(enlaceDelPoema(poemaActual));
       });
 
@@ -3141,7 +3155,7 @@
         });
       }
       $("btn-descargar-imagen").addEventListener("click", function () {
-        if (!poemaActual) return;
+        if (!poemaActual || esPrivado(poemaActual)) return;
         descargarImagenTarjeta({
           titulo: poemaActual.titulo,
           texto: poemaActual.texto, tipo: "poema"
@@ -3149,6 +3163,7 @@
       });
       $("btn-descargar-imagen-refl").addEventListener("click", function () {
         if (typeof reflexionActual === "undefined" || !reflexionActual) return;
+        if (typeof esReflexionPrivada === "function" && esReflexionPrivada(reflexionActual)) return;
         if (typeof tipoReflexion !== "function" || tipoReflexion(reflexionActual) !== "texto") return;
         descargarImagenTarjeta({
           titulo: reflexionActual.titulo, fecha: reflexionActual.fecha,
@@ -3373,7 +3388,7 @@
         });
       }
       function abrirModalTarjeta() {
-        if (!poemaActual) return;
+        if (!poemaActual || esPrivado(poemaActual)) return;
         tarjetaPoema = { id: poemaActual.id, titulo: poemaActual.titulo, texto: poemaActual.texto };
         if (!tarjetaTemaId) {
           tarjetaTemaId = document.documentElement.getAttribute("data-theme") === "dark" ? "negro-morado" : "blanco-azul";
@@ -3385,8 +3400,14 @@
         actualizarVistaPreviaTarjeta();
       }
       function cerrarModalTarjeta() { $("modal-tarjeta").hidden = true; }
+      function tarjetaEsPrivada() {
+        if (!tarjetaPoema) return false;
+        var orig = null;
+        POEMAS.forEach(function (o) { if (o.id === tarjetaPoema.id) orig = o; });
+        return !!(orig && esPrivado(orig));
+      }
       function descargarTarjetaRegalo() {
-        if (!tarjetaPoema) return;
+        if (!tarjetaPoema || tarjetaEsPrivada()) return;
         toast("Preparando la tarjeta…");
         obtenerCanvasTarjetaRegalo().then(function (canvas) {
           if (!canvas.toBlob) { toast("Tu navegador no puede crear la imagen."); return; }
@@ -3403,7 +3424,7 @@
          puede compartir archivos, se descarga la tarjeta y, para
          WhatsApp, se abre además el chat con el enlace del poema. */
       function compartirTarjetaRegalo(destino) {
-        if (!tarjetaPoema) return;
+        if (!tarjetaPoema || tarjetaEsPrivada()) return;
         toast("Preparando la tarjeta…");
         obtenerCanvasTarjetaRegalo().then(function (canvas) {
           if (!canvas.toBlob) { toast("Tu navegador no puede crear la imagen."); return; }
@@ -3940,6 +3961,9 @@
           fr.textContent = fechaLarga(r.fecha);
           pintarVersos($("refl-texto"), r.texto || "");
           $("btn-volver-reflexion").textContent = esReflexionPrivada(r) ? "← Volver a reflexiones privadas" : "← Volver a reflexiones";
+          /* Igual que los poemas de la secreta: una reflexión privada se lee, pero no se descarga ni se comparte. */
+          var btnDescRefl = $("btn-descargar-imagen-refl");
+          if (btnDescRefl) btnDescRefl.hidden = esReflexionPrivada(r);
           $("miga-refl").textContent = r.titulo;
           /* Misma hoja que un poema: número de página, hojeo y
              navegación a la reflexión anterior y a la siguiente. */
